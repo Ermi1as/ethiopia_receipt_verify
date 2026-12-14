@@ -1,6 +1,6 @@
 (() => {
-  const DB_KEY = "rv_complete_gh_db_v1";
-  const SESS_KEY = "rv_complete_gh_sess_v1";
+  const DB_KEY = "rv_gh_v4_db";
+  const SESS_KEY = "rv_gh_v4_sess";
   const CHEKI_API = "https://cheki.et";
 
   const PROVIDERS = [
@@ -42,18 +42,12 @@
 
   let currentRoute = "verify";
   let currentCat = "all";
-
   const $ = id => document.getElementById(id);
 
   function getProvider(id) {
     return PROVIDERS.find(p => p.id === id) || {
-      id,
-      name: id,
-      short: id.slice(0, 3).toUpperCase(),
-      category: "banks",
-      icon: "./assets/icons/bank.svg",
-      color: "#0d6e6e",
-      accountHint: ""
+      id, name: id, short: id.slice(0, 3).toUpperCase(), category: "banks",
+      icon: "./assets/icons/bank.svg", color: "#0d6e6e", accountHint: ""
     };
   }
 
@@ -72,8 +66,7 @@
   function getUser() {
     const p = getSessPhone();
     if (!p) return null;
-    const db = loadDb();
-    return db.users[p] || null;
+    return loadDb().users[p] || null;
   }
 
   function updateUser(fn) {
@@ -123,6 +116,74 @@
       return `https://transactioninfo.ethiotelecom.et/receipt/${encodeURIComponent(ref)}`;
     }
     return "";
+  }
+
+  // Parse official Telebirr receipt HTML when reachable in browser
+  function parseTelebirrHtml(htmlText, ref) {
+    if (!htmlText || typeof htmlText !== "string") return null;
+    const cleanText = htmlText.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const hasInvoice = new RegExp(ref.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(cleanText);
+    const hasCompleted = /completed/i.test(cleanText);
+    if (!hasInvoice || !hasCompleted) return null;
+
+    const amountMatch = cleanText.match(/(\d+(?:\.\d+)?)\s*Birr/i);
+    const payerMatch = cleanText.match(/Payer\s*telebirr\s*no\.?\s*([0-9*+]+)/i);
+    const receiverMatch = cleanText.match(/Credited\s*party\s*account\s*no\.?\s*([0-9*+]+)/i);
+    const dateMatch = cleanText.match(/(\d{2}-\d{2}-\d{4}\s+\d{2}:\d{2}:\d{2})/);
+
+    return {
+      verified: true,
+      amount: amountMatch ? amountMatch[1] : null,
+      currency: "ETB",
+      payerPhone: payerMatch ? payerMatch[1] : null,
+      receiverPhone: receiverMatch ? receiverMatch[1] : null,
+      date: dateMatch ? dateMatch[1] : null,
+      transactionStatus: "Completed"
+    };
+  }
+
+  async function verifyReceiptSmart(bankId, ref, acctVal) {
+    const officialUrl = buildOfficialUrl(bankId, ref, acctVal);
+    let upstreamData = {};
+    let httpStatus = 502;
+
+    try {
+      const r = await fetch(`${CHEKI_API}/api/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ bank: bankId, reference: ref, ...(acctVal ? { accountNumber: acctVal } : {}) })
+      });
+      httpStatus = r.status;
+      upstreamData = await r.json().catch(() => ({}));
+    } catch (err) {
+      upstreamData = { success: false, verified: false, error: err.message || "Network error" };
+    }
+
+    let verified =
+      httpStatus >= 200 &&
+      httpStatus < 300 &&
+      upstreamData.success === true &&
+      upstreamData.verified === true &&
+      upstreamData.decodedOnly !== true &&
+      upstreamData.parsed !== true;
+
+    let parsedReceipt = null;
+    if (!verified && bankId === "telebirr" && officialUrl) {
+      try {
+        const directRes = await fetch(officialUrl, { method: "GET" });
+        if (directRes.ok) {
+          const txt = await directRes.text();
+          parsedReceipt = parseTelebirrHtml(txt, ref);
+          if (parsedReceipt && parsedReceipt.verified) {
+            verified = true;
+            upstreamData = { ...upstreamData, ...parsedReceipt, source: "telebirr_receipt_page" };
+          }
+        }
+      } catch (_) {}
+    }
+
+    const receiptUrl = upstreamData.sourceUrl || upstreamData.fallbackUrl || officialUrl;
+    return { verified, httpStatus, upstreamData, receiptUrl };
   }
 
   function openDrawer() {
@@ -432,33 +493,10 @@
 
       const matchedAcct = (curUser.receivingAccounts || []).find(a => a.bankId === bankId);
       const acctVal = matchedAcct ? matchedAcct.accountOrPhone : "";
-      const reqBody = { bank: bankId, reference: ref };
-      if (acctVal) reqBody.accountNumber = acctVal;
 
-      let upstreamData = {};
-      let httpStatus = 502;
-      try {
-        const r = await fetch(`${CHEKI_API}/api/verify`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(reqBody)
-        });
-        httpStatus = r.status;
-        upstreamData = await r.json().catch(() => ({}));
-      } catch (err) {
-        upstreamData = { success: false, verified: false, error: err.message || "Network error" };
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Verify receipt";
-      }
-
-      const verified =
-        httpStatus >= 200 &&
-        httpStatus < 300 &&
-        upstreamData.success === true &&
-        upstreamData.verified === true &&
-        upstreamData.decodedOnly !== true &&
-        upstreamData.parsed !== true;
+      const { verified, httpStatus, upstreamData, receiptUrl } = await verifyReceiptSmart(bankId, ref, acctVal);
+      btn.disabled = false;
+      btn.textContent = "Verify receipt";
 
       const priorCount = (curUser.requests || []).filter(
         item => item.bankId === bankId && String(item.reference || "").toLowerCase() === ref.toLowerCase()
@@ -472,12 +510,6 @@
       } else if (httpStatus === 422) {
         statusBadge = "validation_error";
       }
-
-      const receiptUrl =
-        upstreamData.sourceUrl ||
-        upstreamData.fallbackUrl ||
-        upstreamData.checkedUrl ||
-        buildOfficialUrl(bankId, ref, acctVal);
 
       const rec = {
         id: String(Date.now()),
@@ -507,6 +539,20 @@
       $("verify-status-pill").textContent = statusBadge;
       $("verify-status-pill").className = "badge " + (verified ? "b-ok" : (receiptUrl ? "b-warn" : "b-err"));
       $("verify-sub").textContent = rec.error || `${provider.name} · ${ref}`;
+
+      const parsedCard = $("verify-parsed-card");
+      if (upstreamData.amount != null || upstreamData.payerPhone || upstreamData.receiverPhone || upstreamData.date) {
+        parsedCard.classList.remove("hidden");
+        parsedCard.innerHTML = [
+          upstreamData.amount != null ? `<strong>Amount:</strong> ${esc(upstreamData.amount)} ${esc(upstreamData.currency || "ETB")}` : "",
+          upstreamData.payerPhone ? `<strong>Payer:</strong> ${esc(upstreamData.payerPhone)}` : "",
+          upstreamData.receiverPhone ? `<strong>Receiver:</strong> ${esc(upstreamData.receiverPhone)}` : "",
+          upstreamData.date ? `<strong>Date:</strong> ${esc(upstreamData.date)}` : ""
+        ].filter(Boolean).join(" · ");
+      } else {
+        parsedCard.classList.add("hidden");
+      }
+
       $("verify-open-wrap").innerHTML = receiptUrl
         ? `<a class="btn-primary" style="display:inline-flex;align-items:center;gap:8px;margin-top:0;text-decoration:none;" href="${esc(receiptUrl)}" target="_blank" rel="noopener">Download / Open Official Receipt</a>`
         : "";
@@ -520,7 +566,7 @@
         response: upstreamData
       }, null, 2);
 
-      if ($("v-auto-open").checked && receiptUrl && (verified || statusBadge === "receipt_ready")) {
+      if ($("v-auto-open").checked && receiptUrl && verified) {
         window.open(receiptUrl, "_blank", "noopener,noreferrer");
       }
 
