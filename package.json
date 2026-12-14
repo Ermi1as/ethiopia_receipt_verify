@@ -1,7 +1,6 @@
 {
-  "name": "ethiopia-receipt-verify-api-portal",
-  "version": "1.0.0",
-  "description": "Verification & API key portal for Ethiopian bank and wallet payment receipt checks",
+  "name": "ethioverify-portal",
+  "version": "2.0.0",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
