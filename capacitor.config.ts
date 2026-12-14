@@ -1,16 +1,13 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
+// The Android app loads your deployed server: APP_URL=https://your-domain npm run cap:sync
 const config: CapacitorConfig = {
   appId: 'et.receiptverifier.app',
   appName: 'Receipt Verifier',
-  webDir: 'www',
+  webDir: 'public',
   server: {
-    androidScheme: 'https'
-  },
-  plugins: {
-    Browser: {
-      presentationStyle: 'popover'
-    }
+    androidScheme: 'https',
+    ...(process.env.APP_URL ? { url: process.env.APP_URL } : {})
   }
 };
 
