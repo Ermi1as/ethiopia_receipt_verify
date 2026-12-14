@@ -1,3 +1,1 @@
-// Paste your Cloudflare Worker address between the quotes to turn on automatic verification.
-// Example: "https://receipt-api.yourname.workers.dev"
-window.API_URL = "";
+window.API_URL = "https://white-limit-c0e3.ermiasfirew1.workers.dev";
