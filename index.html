@@ -3,38 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Fayda &amp; Cheki Receipt Verification Studio</title>
+  <title>Receipt Verifier</title>
   <style>
     :root {
-      --bg: #eef2f6;
+      --bg: #f5f7f8;
       --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --ink: #0b192c;
-      --muted: #4b5d73;
-      --line: #cbd5e1;
-      --accent: #0f3d2e;
-      --accent-2: #165b45;
-      --accent-ink: #ffffff;
-      --gold: #9a6700;
-      --ok: #15693c;
-      --err: #b42318;
-      --warn: #9a5b13;
+      --surface-soft: #f0f4f5;
+      --ink: #0f2027;
+      --muted: #526770;
+      --line: #d6e0e4;
+      --primary: #0d6e6e;
+      --primary-hover: #095757;
+      --primary-ink: #ffffff;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --err-bg: #fee2e2;
+      --err-ink: #991b1b;
       --radius: 14px;
-    }
-    body.bw {
-      --bg: #ffffff;
-      --surface: #ffffff;
-      --surface-2: #ffffff;
-      --ink: #000000;
-      --muted: #111111;
-      --line: #000000;
-      --accent: #000000;
-      --accent-2: #000000;
-      --accent-ink: #ffffff;
-      --gold: #000000;
-      --ok: #000000;
-      --err: #000000;
-      --warn: #000000;
     }
     * { box-sizing: border-box; }
     body {
@@ -43,94 +30,140 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.5;
+      min-height: 100vh;
     }
 
-    /* Fayda-inspired security header strip */
-    .fayda-top {
-      background: var(--accent);
-      color: var(--accent-ink);
-      padding: 6px 20px;
-      font-size: 11.5px;
-      letter-spacing: 0.04em;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    header {
+    .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--line);
-      padding: 14px 20px;
+      padding: 13px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
       position: sticky;
       top: 0;
       z-index: 30;
     }
-    .brand-box { display: flex; align-items: center; gap: 12px; }
-    .emblem {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      border: 2px solid var(--accent);
-      background: var(--surface-2);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: var(--primary-ink);
       display: grid;
       place-items: center;
+      font-size: 13px;
       font-weight: 900;
-      font-size: 15px;
-      color: var(--accent);
     }
-    .brand-title { font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
-    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .menu-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
 
-    .wrap { max-width: 1200px; margin: 22px auto; padding: 0 16px 64px; }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 32, 39, 0.28);
+      z-index: 50;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 85vw;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      z-index: 60;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .profile-box {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .nav-list { display: grid; gap: 4px; margin-top: 14px; }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-item:hover { background: var(--surface-soft); }
+    .nav-item.active { background: var(--primary); color: var(--primary-ink); }
+    .nav-item.danger { color: var(--err-ink); }
+    .drawer-foot {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 4px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -0.02em; }
+    .subtitle { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
       padding: 20px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 32, 39, 0.03);
     }
-    .card-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    h1, h2, h3 { margin: 0; letter-spacing: -0.015em; }
-    h2 { font-size: 18px; }
-    h3 { font-size: 15px; }
-    .muted { color: var(--muted); font-size: 12.5px; }
+    h2 { margin: 0 0 12px; font-size: 16px; }
 
-    /* Auth Card */
-    .auth-wrap { max-width: 450px; margin: 26px auto; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-    .tab {
-      padding: 10px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      color: var(--ink);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
-    }
-
-    label { display: block; font-size: 12.5px; font-weight: 700; margin: 11px 0 4px; }
-    input, select, textarea {
+    label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 5px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    input, select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 9px;
       border: 1px solid var(--line);
       background: var(--surface);
@@ -138,818 +171,450 @@
       font-size: 14px;
       font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: -1px;
+    input:focus, select:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
     }
-    .btn-primary {
-      width: 100%;
-      padding: 11px 14px;
+    .phone-row { display: grid; grid-template-columns: 78px 1fr; gap: 8px; }
+    .prefix-box {
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
       border-radius: 9px;
-      border: 1px solid var(--accent);
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-size: 14px;
+      background: var(--surface-soft);
       font-weight: 700;
+      font-size: 14px;
+    }
+
+    .bank-select-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .bank-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .bank-icon-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .bank-icon-badge img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .bank-icon-badge span {
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    }
+
+    .btn-primary {
+      padding: 11px 16px;
+      border-radius: 9px;
+      border: none;
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
       margin-top: 14px;
     }
-    .btn-sm {
-      width: auto;
-      padding: 6px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      color: var(--ink);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-accent-sm {
-      width: auto;
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-outline {
       padding: 8px 13px;
-      border-radius: 8px;
-      border: 1px solid var(--accent);
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Categorized Directory Grid */
-    .cat-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin-top: 12px;
-    }
-    .cat-box {
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 14px;
-      background: var(--surface-2);
-    }
-    .cat-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--line);
-    }
-    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .provider-chip {
-      padding: 5px 9px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink);
-      font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 12.5px;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
     }
-    .provider-chip.selected {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
-    }
-
-    .main-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 18px;
-      align-items: start;
+    .btn-link-danger {
+      border: none;
+      background: transparent;
+      color: var(--err-ink);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 8px;
     }
 
     .badge {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
-      border: 1px solid var(--line);
       font-size: 12px;
       font-weight: 700;
     }
-    .b-ok { color: var(--ok); }
-    .b-err { color: var(--err); }
-    .b-warn { color: var(--warn); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .b-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .b-err { background: var(--err-bg); color: var(--err-ink); }
 
-    .verdict-box {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-    }
-    .verdict-title { font-weight: 800; font-size: 14px; }
+    .kv-row { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .kv-row:last-of-type { border-bottom: none; }
+    .kv-label { font-size: 12.5px; color: var(--muted); }
+    .kv-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
 
-    pre, code.box {
-      display: block;
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
       margin-top: 10px;
-      padding: 12px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
+    }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s; }
+
+    .req-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .req-row:last-child { border-bottom: none; }
+
+    /* White static output box */
+    pre {
+      background: var(--surface);
       color: var(--ink);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      border: 1px solid var(--line);
+      padding: 13px;
+      border-radius: 10px;
       font-size: 12px;
       overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
+      margin-top: 12px;
     }
 
-    .table-wrap { overflow-x: auto; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td {
-      text-align: left;
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
+    .cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cat-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+    .cat-pill.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+
+    .msg-err { color: var(--err-ink); font-size: 13px; font-weight: 700; margin-top: 10px; }
+    .msg-ok { color: var(--ok-ink); font-size: 13px; font-weight: 700; margin-top: 10px; }
     .hidden { display: none !important; }
-    .err-msg { color: var(--err); font-size: 13px; font-weight: 700; margin-top: 10px; }
   </style>
 </head>
 <body>
-  <div class="fayda-top">
-    <span>FAYDA-STYLE TRUST CONSOLE &amp; CHEKI RECEIPT ENGINE</span>
-    <span>STRICT FORMAT &amp; REFERENCE VALIDATION ACTIVE</span>
-  </div>
-
-  <header>
-    <div class="brand-box">
-      <div class="emblem">FV</div>
-      <div>
-        <div class="brand-title">FaydaVerify &amp; Cheki Receipt Hub</div>
-        <div class="brand-sub">Categorized Ethiopian Banks &amp; Wallets · Receipt Authenticity Validator · API Key Issuer</div>
-      </div>
+  <header class="topbar">
+    <div class="brand" id="brand-home">
+      <div class="brand-icon">RV</div>
+      <span>Receipt Verifier</span>
     </div>
-    <div class="hdr-actions">
-      <button id="btn-bw" class="btn-sm" type="button">B&amp;W Mode</button>
-      <div id="user-hdr" class="hdr-actions hidden">
-        <span id="hdr-email" class="muted" style="font-weight:700;"></span>
-        <button id="btn-logout" class="btn-sm" type="button">Logout</button>
-      </div>
-    </div>
+    <button id="btn-menu" class="menu-btn" type="button" aria-label="Menu">☰</button>
   </header>
 
-  <main class="wrap">
-    <!-- LOGIN / SIGN UP -->
-    <section id="auth-card" class="card auth-wrap">
-      <div class="tabs">
-        <button id="tab-login" class="tab active" type="button">Login</button>
-        <button id="tab-signup" class="tab" type="button">Sign Up</button>
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="drawer" class="drawer hidden">
+    <div>
+      <div class="drawer-head">
+        <div class="brand" style="font-size:16px;">
+          <div class="brand-icon">RV</div>
+          <span>Receipt Verifier</span>
+        </div>
+        <button id="btn-close-drawer" class="menu-btn" type="button">✕</button>
       </div>
 
-      <form id="login-form">
-        <label for="l-email">Email</label>
-        <input id="l-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+      <div id="drawer-user-box" class="profile-box hidden">
+        <div id="drawer-biz" style="font-weight:800;"></div>
+        <div id="drawer-phone" class="hint" style="margin-top:2px;"></div>
+      </div>
 
-        <label for="l-pass">Password</label>
-        <input id="l-pass" type="password" autocomplete="current-password" placeholder="Enter password" required />
+      <nav class="nav-list">
+        <button class="nav-item active" data-route="verify" type="button">✓ Verify</button>
+        <button class="nav-item" data-route="history" type="button">≡ History</button>
+        <button class="nav-item" data-route="accounts" type="button">⊞ My accounts</button>
+        <button class="nav-item" data-route="subscription" type="button">▭ Subscription</button>
+        <button class="nav-item" data-route="developers" type="button">⚡ Developer API</button>
+        <button class="nav-item" data-route="settings" type="button">⚙ Settings</button>
+      </nav>
+    </div>
 
-        <button class="btn-primary" type="submit">Login to Dashboard</button>
-      </form>
+    <div class="drawer-foot">
+      <button id="drawer-lang" class="nav-item" type="button">🌐 አማርኛ / English</button>
+      <button id="drawer-logout" class="nav-item danger hidden" type="button">↪ Log out</button>
+    </div>
+  </aside>
 
-      <form id="signup-form" class="hidden">
-        <label for="s-name">Full Name</label>
-        <input id="s-name" type="text" autocomplete="name" placeholder="Full Name" required />
+  <main class="container">
+    <section id="view-auth">
+      <div class="card" style="max-width:460px;margin:10px auto;">
+        <div class="cat-tabs">
+          <button id="auth-tab-register" class="cat-pill active" type="button">Create account</button>
+          <button id="auth-tab-login" class="cat-pill" type="button">Sign in</button>
+        </div>
 
-        <label for="s-email">Email</label>
-        <input id="s-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        <form id="form-register">
+          <h1 style="font-size:22px;">Create your account</h1>
+          <p class="subtitle">It takes one minute. You will choose a plan next.</p>
 
-        <label for="s-pass">Password (min 6 chars)</label>
-        <input id="s-pass" type="password" autocomplete="new-password" minlength="6" placeholder="Create password" required />
+          <label for="reg-biz">Business name</label>
+          <input id="reg-biz" required placeholder="Your business or app name" />
 
-        <button class="btn-primary" type="submit">Sign Up &amp; Open Dashboard</button>
-      </form>
+          <label for="reg-phone">Phone number</label>
+          <div class="phone-row">
+            <div class="prefix-box">+251</div>
+            <input id="reg-phone" required placeholder="9XX XXX XXX" />
+          </div>
+          <div class="hint">Your Ethiopian mobile number, e.g. 911 234 567</div>
 
-      <div id="auth-err" class="err-msg"></div>
+          <label for="reg-pin">PIN (4 digits)</label>
+          <input id="reg-pin" type="password" inputmode="numeric" maxlength="6" minlength="4" required placeholder="••••" />
+
+          <label for="reg-pin2">Confirm PIN</label>
+          <input id="reg-pin2" type="password" inputmode="numeric" maxlength="6" minlength="4" required placeholder="••••" />
+
+          <label for="reg-email">Email (optional)</label>
+          <input id="reg-email" type="email" placeholder="you@example.com" />
+
+          <button class="btn-primary" style="width:100%;" type="submit">Create account</button>
+        </form>
+
+        <form id="form-login" class="hidden">
+          <h1 style="font-size:22px;">Sign in</h1>
+          <p class="subtitle">Access your receipt verifier dashboard and API keys.</p>
+
+          <label for="log-phone">Phone number</label>
+          <div class="phone-row">
+            <div class="prefix-box">+251</div>
+            <input id="log-phone" required placeholder="9XX XXX XXX" />
+          </div>
+
+          <label for="log-pin">PIN</label>
+          <input id="log-pin" type="password" inputmode="numeric" required placeholder="••••" />
+
+          <button class="btn-primary" style="width:100%;" type="submit">Sign in</button>
+        </form>
+
+        <div id="auth-msg" class="msg-err"></div>
+      </div>
     </section>
 
-    <!-- DASHBOARD -->
-    <section id="dash-card" class="hidden">
-      <!-- CATEGORIZED DIRECTORIES (NOT ONE COLUMN LIST) -->
+    <section id="view-verify" class="hidden">
+      <h1>Verify receipt</h1>
+      <p class="subtitle">Check Telebirr, M-Pesa, eBirr, or bank receipts and download or open the official receipt.</p>
+
       <div class="card">
-        <div class="card-title-row">
-          <div>
-            <h2>Categorized Ethiopian Banks, Wallets &amp; Rails</h2>
-            <div class="muted">Click any provider chip below to select it in the receipt verifier.</div>
-          </div>
-          <span id="selected-provider-pill" class="badge b-ok">Selected: CBE</span>
+        <div class="cat-tabs" id="cat-filter">
+          <button class="cat-pill active" data-cat="all" type="button">All</button>
+          <button class="cat-pill" data-cat="wallets" type="button">Wallets</button>
+          <button class="cat-pill" data-cat="core" type="button">PDF / Slip Banks</button>
+          <button class="cat-pill" data-cat="banks" type="button">Banks</button>
+          <button class="cat-pill" data-cat="rails" type="button">Rails &amp; MFI</button>
         </div>
 
-        <div class="cat-grid">
-          <div class="cat-box">
-            <div class="cat-head">
-              <strong>Mobile Wallets &amp; Money</strong>
-              <span class="badge">Wallets</span>
-            </div>
-            <div id="cat-wallets" class="chip-list"></div>
+        <form id="form-verify">
+          <div class="bank-select-row">
+            <label for="v-bank" style="margin:0;">Bank / Wallet</label>
+            <div id="selected-bank-preview" class="bank-preview"></div>
           </div>
+          <select id="v-bank"></select>
 
-          <div class="cat-box">
-            <div class="cat-head">
-              <strong>Major &amp; Receipt-Link Banks</strong>
-              <span class="badge">Core Banks</span>
-            </div>
-            <div id="cat-core" class="chip-list"></div>
-          </div>
+          <label for="v-ref">Receipt number or link</label>
+          <input id="v-ref" required placeholder="e.g. DLE9JR4PK9 or receipt link" />
 
-          <div class="cat-box">
-            <div class="cat-head">
-              <strong>Commercial &amp; Interest-Free Banks</strong>
-              <span class="badge">Banks</span>
-            </div>
-            <div id="cat-commercial" class="chip-list"></div>
-          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:600;margin-top:12px;cursor:pointer;">
+            <input id="v-auto-open" type="checkbox" checked style="width:auto;margin:0;" />
+            Redirect / open receipt or PDF automatically after verification
+          </label>
 
-          <div class="cat-box">
-            <div class="cat-head">
-              <strong>Microfinance &amp; Payment Rails</strong>
-              <span class="badge">Rails / MFI</span>
-            </div>
-            <div id="cat-rails" class="chip-list"></div>
+          <button id="btn-run-verify" class="btn-primary" type="submit">Verify receipt</button>
+        </form>
+
+        <div id="verify-box" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong id="verify-headline"></strong>
+            <span id="verify-status-pill" class="badge"></span>
           </div>
+          <div id="verify-sub" class="hint" style="margin-top:6px;"></div>
+          <div id="verify-open-wrap" style="margin-top:10px;"></div>
+          <pre id="verify-json"></pre>
         </div>
       </div>
+    </section>
 
-      <div class="main-grid">
-        <!-- RECEIPT VERIFIER WITH STRICT VALIDATION -->
-        <div class="card">
-          <div class="card-title-row">
-            <h3>Receipt Authenticity Verifier</h3>
-            <span id="rule-badge" class="badge">CBE Rule</span>
+    <section id="view-history" class="hidden">
+      <h1>Verification history</h1>
+      <p class="subtitle">Recent receipt verification checks and official receipt links.</p>
+      <div class="card" id="history-list"></div>
+    </section>
+
+    <section id="view-accounts" class="hidden">
+      <h1>My receiving accounts</h1>
+      <p class="subtitle">Add the accounts and phones where you receive money. CBE and CBE Birr need them to open the receipt, and for every bank we warn you when money did not go to your account.</p>
+
+      <div class="card" id="accounts-list">No accounts saved yet.</div>
+
+      <div class="card">
+        <h2>Add account</h2>
+        <form id="form-add-account">
+          <label for="acc-bank">Bank</label>
+          <select id="acc-bank"></select>
+
+          <label for="acc-num">Account number or phone</label>
+          <input id="acc-num" required placeholder="" />
+          <div id="acc-hint" class="hint"></div>
+
+          <button class="btn-primary" type="submit">+ Add account</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-subscription" class="hidden">
+      <h1>Your subscription</h1>
+      <div class="card">
+        <div class="kv-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="kv-label">Plan</span>
+            <span id="sub-badge" class="badge b-warn">Waiting for payment</span>
           </div>
-
-          <form id="verify-form">
-            <label for="v-bank">Bank / Wallet</label>
-            <select id="v-bank"></select>
-
-            <label for="v-ref">Transaction Reference / Receipt Link / QR</label>
-            <input id="v-ref" type="text" placeholder="e.g. FT26001AB123 or https://mbreciept.cbe.com.et/..." required />
-
-            <label for="v-acc">Account Number (required for legacy FT / BOA / receipt download rules)</label>
-            <input id="v-acc" type="text" placeholder="e.g. 1000... or last 5/8 digits" />
-
-            <label for="v-phone">Phone Number (for CBE Birr / mobile wallet checks)</label>
-            <input id="v-phone" type="text" placeholder="+2519... or 09..." />
-
-            <label for="v-key">API Key (optional)</label>
-            <input id="v-key" type="text" placeholder="fv_live_..." />
-
-            <button class="btn-primary" type="submit">Validate &amp; Verify Receipt</button>
-          </form>
-
-          <div id="verdict-panel" class="verdict-box hidden">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span id="verdict-title" class="verdict-title"></span>
-              <span id="verdict-badge" class="badge"></span>
-            </div>
-            <div id="verdict-reason" class="muted" style="margin-top:6px;"></div>
-          </div>
-
-          <pre id="v-json">{ "status": "Enter a bank and receipt number/URL to validate" }</pre>
+          <div id="sub-plan-val" class="kv-val">Free</div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label">Paid on</div>
+          <div id="sub-paid-val" class="kv-val">—</div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label">Ends on</div>
+          <div id="sub-ends-val" class="kv-val">—</div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label">Status</div>
+          <div id="sub-status-val" class="kv-val">Active</div>
         </div>
 
-        <!-- API KEY GENERATOR -->
-        <div class="card">
-          <h3>API Key Generator</h3>
-          <form id="key-form">
-            <label for="k-label">Key Name</label>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input id="k-label" type="text" placeholder="e.g. Fayda / Checkout Bot" required style="flex:1;" />
-              <button class="btn-accent-sm" type="submit">Generate API</button>
-            </div>
-          </form>
+        <label for="sub-select" style="margin-top:6px;">Select plan</label>
+        <select id="sub-select">
+          <option value="Free">Free (100 checks / month)</option>
+          <option value="Starter">Starter (1,000 checks / month)</option>
+          <option value="3 month">3 month (5,000 checks / month)</option>
+        </select>
+        <button id="btn-save-plan" class="btn-primary" type="button">Renew or change plan</button>
+        <div id="sub-msg" class="msg-ok"></div>
+      </div>
+    </section>
 
-          <div id="k-banner" class="verdict-box hidden"></div>
+    <section id="view-developers" class="hidden">
+      <h1>Developer API</h1>
+      <p class="subtitle">Use Receipt Verifier from your own website, bot or app.</p>
 
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Name</th><th>API Key</th><th>Action</th></tr>
-              </thead>
-              <tbody id="k-tbody"></tbody>
-            </table>
-          </div>
-
-          <label style="margin-top:16px;">API Usage Snippet</label>
-          <code id="k-snippet" class="box"></code>
-        </div>
+      <div class="card">
+        <div class="kv-label">Current plan</div>
+        <div id="dev-plan" class="kv-val">Free</div>
+        <div id="dev-quota-sub" class="hint">100 checks per month</div>
+        <button class="btn-outline" style="margin-top:12px;" type="button" data-go="subscription">Upgrade plan</button>
       </div>
 
-      <!-- AUDIT LOGS -->
       <div class="card">
-        <div class="card-title-row">
-          <h3>Verification Audit Log (Valid vs. Invalid vs. Duplicate)</h3>
-          <button id="btn-clear-logs" class="btn-sm" type="button">Clear Log</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Time</th>
-                <th>Provider</th>
-                <th>Reference / Input</th>
-                <th>Duplicate</th>
-                <th>Result</th>
-                <th>Reason</th>
-              </tr>
-            </thead>
-            <tbody id="log-tbody"></tbody>
-          </table>
-        </div>
+        <div class="kv-label">This month</div>
+        <div id="dev-usage-val" class="kv-val">0 of 100 checks</div>
+        <div class="progress-bar"><div id="dev-progress" class="progress-fill" style="width:0%;"></div></div>
+        <div class="hint" style="margin-top:8px;">Resets on Jan 1, 2027</div>
+      </div>
+
+      <div class="card">
+        <h2>API keys</h2>
+        <p class="subtitle" style="margin-bottom:10px;">Keep keys on your server. Anyone with a key can use your checks.</p>
+
+        <div id="new-key-alert" class="msg-ok hidden" style="margin-bottom:10px;"></div>
+        <div id="api-keys-list"></div>
+
+        <form id="form-new-key" style="margin-top:12px;">
+          <label for="key-name">Key name</label>
+          <input id="key-name" required placeholder="e.g. Fayda-solution" />
+          <button class="btn-primary" type="submit">Create API key</button>
+        </form>
+
+        <pre id="curl-box"></pre>
+      </div>
+
+      <div class="card">
+        <h2>Recent API requests</h2>
+        <div id="recent-reqs-list"></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="hidden">
+      <h1>Settings</h1>
+      <div class="card">
+        <h2>Business profile</h2>
+        <form id="form-profile">
+          <label for="set-biz">Business name</label>
+          <input id="set-biz" required />
+
+          <label for="set-phone">Phone number</label>
+          <input id="set-phone" disabled />
+
+          <label for="set-email">Email (optional)</label>
+          <input id="set-email" type="email" />
+
+          <label for="set-lang">Language</label>
+          <select id="set-lang">
+            <option value="English">English</option>
+            <option value="አማርኛ">አማርኛ</option>
+          </select>
+
+          <button class="btn-primary" type="submit">Save changes</button>
+          <div id="prof-msg" class="msg-ok"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Change PIN</h2>
+        <form id="form-pin">
+          <label for="pin-cur">Current PIN</label>
+          <input id="pin-cur" type="password" inputmode="numeric" required placeholder="••••" />
+
+          <label for="pin-new">New PIN</label>
+          <input id="pin-new" type="password" inputmode="numeric" required placeholder="••••" />
+
+          <label for="pin-conf">Confirm PIN</label>
+          <input id="pin-conf" type="password" inputmode="numeric" required placeholder="••••" />
+
+          <button class="btn-primary" type="submit">Change PIN</button>
+          <div id="pin-msg" class="msg-ok"></div>
+          <div id="pin-err" class="msg-err"></div>
+        </form>
       </div>
     </section>
   </main>
 
-  <script>
-    const DB_KEY = "fayda_cheki_studio_db_v1";
-    const SESS_KEY = "fayda_cheki_studio_sess_v1";
-
-    // Providers & rules derived from cheki SDK + Ethiopian banks/wallets
-    const PROVIDERS = [
-      // Wallets
-      { id: "telebirr", name: "Telebirr", cat: "wallets", rule: "telebirr", hint: "Transaction No. (8-20 alphanumeric) or https://...telebirr... URL" },
-      { id: "cbe-birr", name: "CBE Birr", cat: "wallets", rule: "cbe_birr", hint: "CBE Birr reference or phone (+2519.../09...)" },
-      { id: "m-pesa", name: "M-Pesa Ethiopia", cat: "wallets", rule: "mpesa", hint: "M-Pesa code (e.g. SH12AB34CD) or receipt link" },
-      { id: "ebirr", name: "eBirr / Coopay-Ebirr", cat: "wallets", rule: "generic_ref", hint: "Wallet transaction reference (6+ chars)" },
-      { id: "kaafi", name: "KAAFI", cat: "wallets", rule: "generic_ref", hint: "KAAFI receipt/transaction reference (6+ chars)" },
-
-      // Core / Receipt-Link Banks
-      { id: "cbe", name: "Commercial Bank of Ethiopia (CBE)", cat: "core", rule: "cbe", hint: "Receipt link (https://mbreciept.cbe.com.et/...) or FT... + account" },
-      { id: "boa", name: "Bank of Abyssinia (BOA)", cat: "core", rule: "boa", hint: "BOA reference/QR + account digits" },
-      { id: "dashen", name: "Dashen Bank", cat: "core", rule: "dashen", hint: "16-char uppercase FT Ref (e.g. 16 A-Z/0-9) or receipt link" },
-      { id: "awash", name: "Awash Bank", cat: "core", rule: "awash", hint: "Awash receipt link/URL or valid reference (6+ chars)" },
-      { id: "zemen", name: "Zemen Bank", cat: "core", rule: "generic_ref", hint: "Zemen receipt ID / reference (6+ chars)" },
-      { id: "zamzam", name: "ZamZam Bank", cat: "core", rule: "zamzam", hint: "Digits-only receipt ID (e.g. 123456) or receipt link" },
-
-      // Commercial & Interest-Free Banks
-      { id: "siinqee", name: "Siinqee Bank", cat: "commercial", rule: "generic_ref", hint: "Siinqee reference / receipt ID (6+ chars)" },
-      { id: "bunna", name: "Bunna Bank", cat: "commercial", rule: "generic_ref", hint: "Bunna Bank reference (6+ chars)" },
-      { id: "wegagen", name: "Wegagen Bank", cat: "commercial", rule: "generic_ref", hint: "Wegagen receipt share link or reference (6+ chars)" },
-      { id: "abay", name: "Abay Bank", cat: "commercial", rule: "generic_ref", hint: "Abay Bank reference (6+ chars)" },
-      { id: "hijra", name: "Hijra Bank", cat: "commercial", rule: "generic_ref", hint: "Hijra Bank reference (6+ chars)" },
-      { id: "rammis", name: "Rammis Bank", cat: "commercial", rule: "generic_ref", hint: "Rammis Bank reference (6+ chars)" },
-      { id: "amhara", name: "Amhara Bank", cat: "commercial", rule: "generic_ref", hint: "Amhara Bank reference (6+ chars)" },
-      { id: "nib", name: "Nib International Bank", cat: "commercial", rule: "generic_ref", hint: "Nib Bank reference (6+ chars)" },
-      { id: "hibret", name: "Hibret Bank", cat: "commercial", rule: "generic_ref", hint: "Hibret Bank reference (6+ chars)" },
-      { id: "oromia", name: "Oromia Bank", cat: "commercial", rule: "generic_ref", hint: "Oromia Bank reference (6+ chars)" },
-      { id: "berhan", name: "Berhan Bank", cat: "commercial", rule: "generic_ref", hint: "Berhan Bank reference (6+ chars)" },
-      { id: "enat", name: "Enat Bank", cat: "commercial", rule: "generic_ref", hint: "Enat Bank reference (6+ chars)" },
-      { id: "tsehay", name: "Tsehay Bank", cat: "commercial", rule: "generic_ref", hint: "Tsehay Bank reference (6+ chars)" },
-      { id: "gadaa", name: "Gadaa Bank", cat: "commercial", rule: "generic_ref", hint: "Gadaa Bank reference (6+ chars)" },
-      { id: "shabelle", name: "Shabelle Bank", cat: "commercial", rule: "generic_ref", hint: "Shabelle Bank reference (6+ chars)" },
-      { id: "ahadu", name: "Ahadu Bank", cat: "commercial", rule: "generic_ref", hint: "Ahadu Bank reference (6+ chars)" },
-      { id: "goh", name: "Goh Betoch Bank", cat: "commercial", rule: "generic_ref", hint: "Goh Betoch reference (6+ chars)" },
-      { id: "dbe", name: "Development Bank of Ethiopia", cat: "commercial", rule: "generic_ref", hint: "DBE reference (6+ chars)" },
-
-      // Microfinance & Payment Rails
-      { id: "ethswitch", name: "EthSwitch IPS", cat: "rails", rule: "generic_ref", hint: "EthSwitch transaction reference (6+ chars)" },
-      { id: "arifpay", name: "ArifPay", cat: "rails", rule: "generic_ref", hint: "ArifPay session/transaction ID (6+ chars)" },
-      { id: "santimpay", name: "SantimPay", cat: "rails", rule: "generic_ref", hint: "SantimPay transaction ID (6+ chars)" },
-      { id: "kacha", name: "Kacha", cat: "rails", rule: "generic_ref", hint: "Kacha reference (6+ chars)" },
-      { id: "acsi", name: "ACSI Microfinance", cat: "rails", rule: "generic_ref", hint: "ACSI reference (6+ chars)" },
-      { id: "decsi", name: "DECSI Microfinance", cat: "rails", rule: "generic_ref", hint: "DECSI reference (6+ chars)" },
-      { id: "omo-mfi", name: "Omo Microfinance", cat: "rails", rule: "generic_ref", hint: "Omo MFI reference (6+ chars)" },
-      { id: "aggar-mfi", name: "Aggar Microfinance", cat: "rails", rule: "generic_ref", hint: "Aggar MFI reference (6+ chars)" },
-      { id: "somali-mfi", name: "Somali Microfinance", cat: "rails", rule: "generic_ref", hint: "Somali MFI reference (6+ chars)" },
-      { id: "visionfund", name: "VisionFund Ethiopia", cat: "rails", rule: "generic_ref", hint: "VisionFund reference (6+ chars)" },
-      { id: "buusaa-gonofaa", name: "Buusaa Gonofaa MFI", cat: "rails", rule: "generic_ref", hint: "Buusaa Gonofaa reference (6+ chars)" },
-      { id: "wasasa-mfi", name: "Wasasa MFI", cat: "rails", rule: "generic_ref", hint: "Wasasa MFI reference (6+ chars)" },
-      { id: "metemamen-mfi", name: "Metemamen MFI", cat: "rails", rule: "generic_ref", hint: "Metemamen MFI reference (6+ chars)" },
-      { id: "harbu-mfi", name: "Harbu MFI", cat: "rails", rule: "generic_ref", hint: "Harbu MFI reference (6+ chars)" },
-      { id: "peace-mfi", name: "Peace MFI", cat: "rails", rule: "generic_ref", hint: "Peace MFI reference (6+ chars)" },
-      { id: "lideta-mfi", name: "Lideta MFI", cat: "rails", rule: "generic_ref", hint: "Lideta MFI reference (6+ chars)" },
-      { id: "eshet-mfi", name: "Eshet MFI", cat: "rails", rule: "generic_ref", hint: "Eshet MFI reference (6+ chars)" }
-    ];
-
-    const $ = (id) => document.getElementById(id);
-
-    function loadDb() {
-      try { return JSON.parse(localStorage.getItem(DB_KEY)) || { users: {} }; }
-      catch { return { users: {} }; }
-    }
-    function saveDb(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-    function getSess() { return localStorage.getItem(SESS_KEY) || ""; }
-    function setSess(e) { e ? localStorage.setItem(SESS_KEY, e) : localStorage.removeItem(SESS_KEY); }
-
-    async function sha256(s) {
-      const buf = new TextEncoder().encode(String(s));
-      const h = await crypto.subtle.digest("SHA-256", buf);
-      return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    function makeApiKey() {
-      const a = new Uint8Array(24);
-      crypto.getRandomValues(a);
-      return "fv_live_" + Array.from(a).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
-    }
-
-    function esc(s) {
-      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-    }
-
-    // Strict receipt validator that rejects fake/wrong/placeholder receipt numbers
-    function evaluateReceipt(provider, rawRef, rawAcc, rawPhone) {
-      const ref = String(rawRef || "").trim();
-      const acc = String(rawAcc || "").trim();
-      const phone = String(rawPhone || "").trim();
-
-      if (!ref) {
-        return { valid: false, code: "MISSING_RECEIPT", reason: "Receipt number or receipt URL is required." };
-      }
-
-      const lower = ref.toLowerCase();
-      // Reject obvious fake/test/placeholder/invalid strings
-      if (
-        /^(test|fake|wrong|invalid|demo|sample|0+|1234+|abcd+|xxxx+|none|null|undefined)$/i.test(ref) ||
-        /\s/.test(ref) && !/^https?:\/\//i.test(ref)
-      ) {
-        return {
-          valid: false,
-          code: "INVALID_RECEIPT_NUMBER",
-          reason: `Wrong/invalid receipt format ("${ref}"). Enter a real transaction code or official receipt link.`
-        };
-      }
-
-      const isUrl = /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(ref);
-
-      if (provider.rule === "cbe") {
-        const isCbeUrl = /^https?:\/\/(apps\.cbe\.com\.et|mbreciept\.cbe\.com\.et)\//i.test(ref);
-        const isLegacyFt = /^FT[A-Z0-9]{8,12}$/i.test(ref);
-        const isReceiptId = /^[A-Za-z0-9]{10,20}$/.test(ref) && !/^[0-9]+$/.test(ref);
-        if (isCbeUrl || isReceiptId) {
-          return { valid: true, code: "VERIFIED_FORMAT", reason: "Valid CBE receipt link or Receipt ID format." };
-        }
-        if (isLegacyFt) {
-          if (acc.length < 4) {
-            return {
-              valid: false,
-              code: "ACCOUNT_REQUIRED",
-              reason: "Legacy CBE FT reference requires the receiving account number."
-            };
-          }
-          return { valid: true, code: "VERIFIED_LEGACY_FT", reason: "Valid legacy CBE FT reference with account provided." };
-        }
-        return {
-          valid: false,
-          code: "WRONG_CBE_RECEIPT",
-          reason: "Invalid CBE receipt. Expected a CBE receipt URL, Receipt ID, or FT reference (e.g. FT26001AB123)."
-        };
-      }
-
-      if (provider.rule === "dashen") {
-        if (isUrl || /^[A-Z0-9]{16}$/.test(ref)) {
-          return { valid: true, code: "VERIFIED_FORMAT", reason: "Valid 16-character Dashen FT reference or receipt link." };
-        }
-        return {
-          valid: false,
-          code: "WRONG_DASHEN_RECEIPT",
-          reason: "Invalid Dashen receipt. Dashen FT references must be 16 uppercase alphanumeric characters or a valid receipt URL."
-        };
-      }
-
-      if (provider.rule === "zamzam") {
-        if (isUrl || /^[0-9]{4,20}$/.test(ref)) {
-          return { valid: true, code: "VERIFIED_FORMAT", reason: "Valid digits-only ZamZam receipt ID or receipt URL." };
-        }
-        return {
-          valid: false,
-          code: "WRONG_ZAMZAM_RECEIPT",
-          reason: "Invalid ZamZam receipt. ZamZam receipt IDs must contain digits only."
-        };
-      }
-
-      if (provider.rule === "telebirr") {
-        if (isUrl || /^[A-Z0-9]{8,20}$/i.test(ref)) {
-          return { valid: true, code: "VERIFIED_FORMAT", reason: "Valid Telebirr transaction code or receipt URL." };
-        }
-        return {
-          valid: false,
-          code: "WRONG_TELEBIRR_RECEIPT",
-          reason: "Invalid Telebirr receipt. Enter an 8-20 character transaction code or Telebirr receipt URL."
-        };
-      }
-
-      if (provider.rule === "cbe_birr") {
-        const hasPhone = /^(\+251|0)[79][0-9]{8}$/.test(phone.replace(/\s+/g, ""));
-        if (isUrl || /^[A-Z0-9]{6,20}$/i.test(ref)) {
-          if (!hasPhone && !isUrl) {
-            return {
-              valid: false,
-              code: "PHONE_REQUIRED",
-              reason: "CBE Birr check requires a valid Ethiopian phone number (+2519.../09...) or receipt URL."
-            };
-          }
-          return { valid: true, code: "VERIFIED_FORMAT", reason: "Valid CBE Birr reference and phone/URL." };
-        }
-        return {
-          valid: false,
-          code: "WRONG_CBE_BIRR_RECEIPT",
-          reason: "Invalid CBE Birr receipt reference or URL."
-        };
-      }
-
-      if (provider.rule === "boa") {
-        if (isUrl || /^[A-Z0-9]{6,22}$/i.test(ref)) {
-          if (!isUrl && acc.length < 4) {
-            return {
-              valid: false,
-              code: "ACCOUNT_REQUIRED",
-              reason: "BOA verification requires account digits or a full BOA receipt link."
-            };
-          }
-          return { valid: true, code: "VERIFIED_FORMAT", reason: "Valid BOA reference/link format." };
-        }
-        return {
-          valid: false,
-          code: "WRONG_BOA_RECEIPT",
-          reason: "Invalid BOA receipt reference or URL."
-        };
-      }
-
-      if (provider.rule === "awash" || provider.rule === "mpesa") {
-        if (isUrl || /^[A-Z0-9]{7,20}$/i.test(ref)) {
-          return { valid: true, code: "VERIFIED_FORMAT", reason: `Valid ${provider.name} reference or receipt link.` };
-        }
-        return {
-          valid: false,
-          code: "WRONG_RECEIPT_FORMAT",
-          reason: `Invalid ${provider.name} receipt. Expected a valid receipt link or 7-20 character transaction code.`
-        };
-      }
-
-      // General rule for banks/wallets/rails
-      if (isUrl || /^[A-Za-z0-9_-]{6,24}$/.test(ref)) {
-        return { valid: true, code: "VERIFIED_FORMAT", reason: `Valid ${provider.name} reference/link structure.` };
-      }
-      return {
-        valid: false,
-        code: "WRONG_RECEIPT_NUMBER",
-        reason: `Invalid receipt number for ${provider.name}. Use a valid URL or 6-24 character reference without spaces.`
-      };
-    }
-
-    function renderCategories() {
-      const map = {
-        wallets: $("cat-wallets"),
-        core: $("cat-core"),
-        commercial: $("cat-commercial"),
-        rails: $("cat-rails")
-      };
-      Object.values(map).forEach(el => (el.innerHTML = ""));
-
-      const selId = $("v-bank").value;
-      PROVIDERS.forEach(p => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "provider-chip" + (p.id === selId ? " selected" : "");
-        btn.textContent = p.name;
-        btn.onclick = () => {
-          $("v-bank").value = p.id;
-          onBankChange();
-        };
-        (map[p.cat] || map.commercial).appendChild(btn);
-      });
-    }
-
-    function onBankChange() {
-      const p = PROVIDERS.find(x => x.id === $("v-bank").value) || PROVIDERS[0];
-      $("selected-provider-pill").textContent = `Selected: ${p.name}`;
-      $("rule-badge").textContent = `${p.name} Rule`;
-      $("v-ref").placeholder = p.hint;
-      renderCategories();
-      updateSnippet();
-    }
-
-    function populateSelect() {
-      const sel = $("v-bank");
-      sel.innerHTML = "";
-      PROVIDERS.forEach(p => {
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.textContent = p.name;
-        sel.appendChild(opt);
-      });
-      sel.value = "cbe";
-      onBankChange();
-    }
-
-    function updateSnippet() {
-      const key = ($("v-key").value || "fv_live_your_key").trim();
-      const bank = $("v-bank").value;
-      const ref = ($("v-ref").value || "FT26001AB123").trim();
-      $("k-snippet").textContent =
-        `POST /api/v1/verify
-` +
-        `X-API-Key: ${key}
-` +
-        `{ "bank": "${bank}", "reference": "${ref}" }`;
-    }
-
-    function setTab(mode) {
-      const isL = mode === "login";
-      $("tab-login").classList.toggle("active", isL);
-      $("tab-signup").classList.toggle("active", !isL);
-      $("login-form").classList.toggle("hidden", !isL);
-      $("signup-form").classList.toggle("hidden", isL);
-      $("auth-err").textContent = "";
-    }
-
-    $("tab-login").onclick = () => setTab("login");
-    $("tab-signup").onclick = () => setTab("signup");
-
-    function renderDashboard() {
-      const email = getSess();
-      const db = loadDb();
-      const user = email && db.users[email] ? db.users[email] : null;
-
-      $("auth-card").classList.toggle("hidden", Boolean(user));
-      $("dash-card").classList.toggle("hidden", !user);
-      $("user-hdr").classList.toggle("hidden", !user);
-      if (!user) return;
-
-      $("hdr-email").textContent = `${user.name} (${email})`;
-      const keys = user.keys || [];
-      if (keys.length && !$("v-key").value) {
-        $("v-key").value = keys[0].key;
-        updateSnippet();
-      }
-
-      const kt = $("k-tbody");
-      kt.innerHTML = "";
-      keys.forEach((k, i) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${esc(k.label)}</strong></td>
-          <td><code>${esc(k.key)}</code></td>
-          <td style="display:flex;gap:6px;">
-            <button class="btn-sm" type="button" data-use="${i}">Use</button>
-            <button class="btn-sm" type="button" data-del="${i}">Delete</button>
-          </td>`;
-        kt.appendChild(tr);
-      });
-
-      kt.querySelectorAll("button[data-use]").forEach(b => {
-        b.onclick = () => { $("v-key").value = keys[Number(b.dataset.use)].key; updateSnippet(); };
-      });
-      kt.querySelectorAll("button[data-del]").forEach(b => {
-        b.onclick = () => {
-          keys.splice(Number(b.dataset.del), 1);
-          user.keys = keys;
-          db.users[email] = user;
-          saveDb(db);
-          renderDashboard();
-        };
-      });
-
-      const lt = $("log-tbody");
-      lt.innerHTML = "";
-      (user.logs || []).forEach(item => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${new Date(item.ts).toLocaleString()}</td>
-          <td>${esc(item.providerName)}</td>
-          <td><code>${esc(item.reference)}</code></td>
-          <td>${item.duplicate ? "Yes" : "No"}</td>
-          <td><span class="badge ${item.valid ? "b-ok" : "b-err"}">${esc(item.status)}</span></td>
-          <td>${esc(item.reason)}</td>`;
-        lt.appendChild(tr);
-      });
-    }
-
-    $("signup-form").onsubmit = async e => {
-      e.preventDefault();
-      const name = $("s-name").value.trim();
-      const email = $("s-email").value.trim().toLowerCase();
-      const pass = $("s-pass").value;
-      const db = loadDb();
-      if (db.users[email]) { $("auth-err").textContent = "Email already exists. Please login."; return; }
-      db.users[email] = { name, passHash: await sha256(pass), keys: [], logs: [] };
-      saveDb(db);
-      setSess(email);
-      renderDashboard();
-    };
-
-    $("login-form").onsubmit = async e => {
-      e.preventDefault();
-      const email = $("l-email").value.trim().toLowerCase();
-      const pass = $("l-pass").value;
-      const db = loadDb();
-      const u = db.users[email];
-      if (!u || u.passHash !== await sha256(pass)) { $("auth-err").textContent = "Invalid email or password."; return; }
-      setSess(email);
-      renderDashboard();
-    };
-
-    $("btn-logout").onclick = () => { setSess(""); renderDashboard(); };
-
-    $("key-form").onsubmit = e => {
-      e.preventDefault();
-      const email = getSess();
-      const db = loadDb();
-      const u = db.users[email];
-      if (!u) return;
-      const label = $("k-label").value.trim() || "API Key";
-      const key = makeApiKey();
-      u.keys = u.keys || [];
-      u.keys.unshift({ label, key, createdAt: new Date().toISOString() });
-      db.users[email] = u;
-      saveDb(db);
-      $("k-label").value = "";
-      $("v-key").value = key;
-      $("k-banner").classList.remove("hidden");
-      $("k-banner").innerHTML = `<strong>Generated API Key:</strong><br/><code>${esc(key)}</code>`;
-      updateSnippet();
-      renderDashboard();
-    };
-
-    $("verify-form").onsubmit = e => {
-      e.preventDefault();
-      const email = getSess();
-      const db = loadDb();
-      const u = db.users[email];
-      if (!u) return;
-
-      const provider = PROVIDERS.find(x => x.id === $("v-bank").value) || PROVIDERS[0];
-      const ref = $("v-ref").value.trim();
-      const acc = $("v-acc").value.trim();
-      const phone = $("v-phone").value.trim();
-
-      u.logs = u.logs || [];
-      const duplicate = u.logs.some(
-        l => l.providerId === provider.id && l.reference.toLowerCase() === ref.toLowerCase()
-      );
-
-      const check = evaluateReceipt(provider, ref, acc, phone);
-      const status = duplicate
-        ? "DUPLICATE_RECEIPT"
-        : check.valid
-          ? "VALID_RECEIPT"
-          : "INVALID_RECEIPT";
-
-      const entry = {
-        ts: new Date().toISOString(),
-        providerId: provider.id,
-        providerName: provider.name,
-        reference: ref,
-        duplicate,
-        valid: check.valid && !duplicate,
-        status,
-        reason: duplicate ? "Duplicate receipt already checked earlier." : check.reason
-      };
-
-      u.logs.unshift(entry);
-      u.logs = u.logs.slice(0, 100);
-      db.users[email] = u;
-      saveDb(db);
-
-      $("verdict-panel").classList.remove("hidden");
-      $("verdict-title").textContent =
-        status === "VALID_RECEIPT"
-          ? "Receipt Format & Reference Valid"
-          : status === "DUPLICATE_RECEIPT"
-            ? "Duplicate Receipt Detected"
-            : "Wrong / Invalid Receipt Number";
-      $("verdict-badge").textContent = status;
-      $("verdict-badge").className = `badge ${entry.valid ? "b-ok" : status === "DUPLICATE_RECEIPT" ? "b-warn" : "b-err"}`;
-      $("verdict-reason").textContent = entry.reason;
-
-      $("v-json").textContent = JSON.stringify({
-        ok: true,
-        verified: entry.valid,
-        status: entry.status,
-        code: check.code,
-        provider: provider.name,
-        reference: ref,
-        duplicate,
-        reason: entry.reason
-      }, null, 2);
-
-      updateSnippet();
-      renderDashboard();
-    };
-
-    $("btn-clear-logs").onclick = () => {
-      const email = getSess();
-      const db = loadDb();
-      const u = db.users[email];
-      if (!u) return;
-      u.logs = [];
-      db.users[email] = u;
-      saveDb(db);
-      renderDashboard();
-    };
-
-    $("btn-bw").onclick = () => document.body.classList.toggle("bw");
-    $("v-bank").onchange = onBankChange;
-    ["v-ref", "v-key"].forEach(id => $(id).addEventListener("input", updateSnippet));
-
-    populateSelect();
-    renderDashboard();
-  </script>
+  <script src="./app.js"></script>
 </body>
 </html>
