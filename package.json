@@ -1,12 +1,20 @@
 {
-  "name": "ethioverify-portal",
-  "version": "2.0.0",
-  "main": "server.js",
+  "name": "receipt-verifier",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Receipt Verifier — Mobile (Android/Capacitor & PWA) and Desktop/PC Application",
   "scripts": {
-    "start": "node server.js"
+    "start": "npx serve www -l 3000",
+    "cap:sync": "npx cap sync",
+    "cap:open:android": "npx cap open android"
   },
   "dependencies": {
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2"
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/browser": "^6.1.2",
+    "@capacitor/clipboard": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
   }
 }
