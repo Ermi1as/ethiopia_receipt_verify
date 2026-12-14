@@ -5,41 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b5d57">
   <title>Receipt Verifier</title>
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icon.svg">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <header>
-    <span class="brand"><img src="/icon.svg" alt="" width="30" height="30"> Receipt Verifier</span>
+    <span class="brand"><img src="./icon.svg" alt="" width="30" height="30"> Receipt Verifier</span>
     <button id="lang" class="quiet" type="button">አማርኛ</button>
   </header>
-  <nav id="nav" hidden>
+  <nav id="nav">
     <button type="button" data-view="verify" data-t="verify">Verify</button>
     <button type="button" data-view="history" data-t="history">History</button>
     <button type="button" data-view="accounts" data-t="accounts">My accounts</button>
-    <button type="button" data-view="settings" data-t="settings">Settings</button>
   </nav>
   <main>
     <p id="toast" role="status" hidden></p>
 
-    <section id="view-auth" hidden>
-      <h1 data-t="welcome">Check a payment before you hand over the goods</h1>
-      <form id="form-auth">
-        <div class="tabs">
-          <button type="button" data-mode="login" data-t="signin">Sign in</button>
-          <button type="button" data-mode="register" data-t="create">Create account</button>
-        </div>
-        <label class="reg">Business name <input name="businessName" autocomplete="organization"></label>
-        <label>Phone number <input name="phone" type="tel" placeholder="0911 234 567" required autocomplete="tel"></label>
-        <label>PIN (4 to 6 digits) <input name="pin" type="password" inputmode="numeric" pattern="\d{4,6}" required></label>
-        <label class="reg">Confirm PIN <input name="pin2" type="password" inputmode="numeric"></label>
-        <label class="reg">Email (optional) <input name="email" type="email"></label>
-        <button class="primary" id="auth-submit">Sign in</button>
-      </form>
-    </section>
-
-    <section id="view-verify" hidden>
+    <section id="view-verify">
       <h1 data-t="verify">Verify</h1>
       <form id="form-verify">
         <label><span data-t="bank">Bank or wallet</span> <select id="bank" name="bank"></select></label>
@@ -71,44 +54,8 @@
       </form>
     </section>
 
-    <section id="view-settings" hidden>
-      <h1 data-t="settings">Settings</h1>
-      <form id="form-profile">
-        <h2>Business profile</h2>
-        <label>Business name <input name="businessName" required></label>
-        <label>Email <input name="email" type="email"></label>
-        <button class="primary">Save profile</button>
-      </form>
-      <form id="form-plan">
-        <h2>Plan</h2>
-        <p id="usage"></p>
-        <progress id="meter" max="100" value="0"></progress>
-        <label>Change plan
-          <select name="plan">
-            <option value="free">Free, 100 checks a month</option>
-            <option value="starter">Starter, 1,000 checks a month</option>
-            <option value="quarter">3 month, 5,000 checks a month</option>
-          </select></label>
-        <button class="primary">Request plan</button>
-      </form>
-      <form id="form-key">
-        <h2>Developer API</h2>
-        <p>Keep keys on your server. Anyone holding a key can use your checks.</p>
-        <ul id="key-list" class="list"></ul>
-        <output id="new-key" hidden></output>
-        <label>Key name <input name="name" required></label>
-        <button class="primary">Create API key</button>
-        <pre id="curl"></pre>
-      </form>
-      <form id="form-pin">
-        <h2>Change PIN</h2>
-        <label>Current PIN <input name="current" type="password" inputmode="numeric" required></label>
-        <label>New PIN <input name="next" type="password" inputmode="numeric" pattern="\d{4,6}" required></label>
-        <button class="primary">Change PIN</button>
-      </form>
-      <button id="logout" class="quiet danger" type="button">Sign out</button>
-    </section>
   </main>
-  <script src="/app.js"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
