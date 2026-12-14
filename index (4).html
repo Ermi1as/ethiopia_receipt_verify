@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Receipt Verifier</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7f8;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f5;
+      --ink: #0f2027;
+      --muted: #526770;
+      --line: #d6e0e4;
+      --primary: #0d6e6e;
+      --primary-hover: #095757;
+      --primary-ink: #ffffff;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --err-bg: #fee2e2;
+      --err-ink: #991b1b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; color-scheme: light; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 13px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: var(--primary-ink);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .menu-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 32, 39, 0.25);
+      z-index: 50;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 85vw;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      z-index: 60;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .profile-box {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .nav-list { display: grid; gap: 4px; margin-top: 14px; }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-item:hover { background: var(--surface-soft); }
+    .nav-item.active { background: var(--primary); color: var(--primary-ink); }
+    .nav-item.danger { color: var(--err-ink); }
+    .drawer-foot {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 4px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -0.02em; }
+    .subtitle { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 32, 39, 0.03);
+    }
+    h2 { margin: 0 0 12px; font-size: 16px; }
+
+    label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 5px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    input, select, option {
+      background-color: #ffffff !important;
+      color: #0f2027 !important;
+      color-scheme: light !important;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    .phone-row { display: grid; grid-template-columns: 78px 1fr; gap: 8px; }
+    .prefix-box {
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .bank-select-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .bank-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .bank-icon-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .bank-icon-badge img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .bank-icon-badge span {
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    }
+
+    .btn-primary {
+      padding: 11px 16px;
+      border-radius: 9px;
+      border: none;
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-outline {
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-link-danger {
+      border: none;
+      background: var(--surface);
+      color: var(--err-ink);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .b-warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .b-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .b-err { background: var(--err-bg); color: var(--err-ink); }
+
+    .kv-row { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .kv-row:last-of-type { border-bottom: none; }
+    .kv-label { font-size: 12.5px; color: var(--muted); }
+    .kv-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s; }
+
+    .req-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .req-row:last-child { border-bottom: none; }
+
+    .receipt-summary-card {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      font-size: 13px;
+    }
+
+    pre {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cat-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cat-pill.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+
+    .msg-err { color: var(--err-ink); font-size: 13px; font-weight: 700; margin-top: 10px; }
+    .msg-ok { color: var(--ok-ink); font-size: 13px; font-weight: 700; margin-top: 10px; }
+    .hidden { display: none !important; }
+  
+    /* Bright white theme: no dark mode */
+    :root { --bg:#ffffff; --surface-soft:#f3f0ff; --line:#e3ddfa; --primary:#5b3fd6; --primary-hover:#4930b8; --ink:#17153b; --muted:#5d5a7a; }
+    .topbar { background:linear-gradient(90deg,#5b3fd6,#0f8f83); border:0; }
+    .topbar .brand { color:#fff; }
+    .topbar .brand-icon { background:#ffc93c; color:#17153b; }
+    .card { border-top:4px solid #5b3fd6; box-shadow:0 6px 20px rgba(91,63,214,.08); }
+    .card:nth-of-type(2) { border-top-color:#0f8f83; }
+    .card:nth-of-type(3) { border-top-color:#f08a24; }
+    h1 { color:#3b248f; }
+    .result-ok { background:#e8fbef; border:2px solid #16a34a; }
+    .result-warn { background:#fff7e3; border:2px solid #e8a112; }
+    .result-err { background:#ffeded; border:2px solid #dc2626; }
+    #verify-box { padding:14px; border-radius:12px; }
+    #verify-headline { font-size:20px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="brand-home">
+      <div class="brand-icon">RV</div>
+      <span>Receipt Verifier</span>
+    </div>
+    <button id="btn-menu" class="menu-btn" type="button" aria-label="Menu">☰</button>
+  </header>
+
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="drawer" class="drawer hidden">
+    <div>
+      <div class="drawer-head">
+        <div class="brand" style="font-size:16px;">
+          <div class="brand-icon">RV</div>
+          <span>Receipt Verifier</span>
+        </div>
+        <button id="btn-close-drawer" class="menu-btn" type="button">✕</button>
+      </div>
+
+      <div id="drawer-user-box" class="profile-box hidden">
+        <div id="drawer-biz" style="font-weight:800;"></div>
+        <div id="drawer-phone" class="hint" style="margin-top:2px;"></div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-route="verify" type="button">✓ Verify</button>
+        <button class="nav-item" data-route="history" type="button">≡ History</button>
+        <button class="nav-item" data-route="accounts" type="button">⊞ My accounts</button>
+        <button class="nav-item" data-route="subscription" type="button">▭ Subscription</button>
+        <button class="nav-item" data-route="developers" type="button">⚡ Developer API</button>
+        <button class="nav-item" data-route="settings" type="button">⚙ Settings</button>
+      </nav>
+    </div>
+
+    <div class="drawer-foot">
+      <button id="drawer-lang" class="nav-item" type="button">🌐 አማርኛ / English</button>
+      <button id="drawer-logout" class="nav-item danger hidden" type="button">↪ Log out</button>
+    </div>
+  </aside>
+
+  <main class="container">
+    <section id="view-auth">
+      <div class="card" style="max-width:460px;margin:10px auto;">
+        <div class="cat-tabs">
+          <button id="auth-tab-register" class="cat-pill active" type="button">Create account</button>
+          <button id="auth-tab-login" class="cat-pill" type="button">Sign in</button>
+        </div>
+
+        <form id="form-register">
+          <h1 style="font-size:22px;">Create your account</h1>
+          <p class="subtitle">It takes one minute. You will choose a plan next.</p>
+
+          <label for="reg-biz">Business name</label>
+          <input id="reg-biz" required placeholder="Your business or app name" />
+
+          <label for="reg-phone">Phone number</label>
+          <div class="phone-row">
+            <div class="prefix-box">+251</div>
+            <input id="reg-phone" required placeholder="9XX XXX XXX" />
+          </div>
+          <div class="hint">Your Ethiopian mobile number, e.g. 911 234 567</div>
+
+          <label for="reg-pin">PIN (4 digits)</label>
+          <input id="reg-pin" type="password" inputmode="numeric" maxlength="6" minlength="4" required placeholder="••••" />
+
+          <label for="reg-pin2">Confirm PIN</label>
+          <input id="reg-pin2" type="password" inputmode="numeric" maxlength="6" minlength="4" required placeholder="••••" />
+
+          <label for="reg-email">Email (optional)</label>
+          <input id="reg-email" type="email" placeholder="you@example.com" />
+
+          <button class="btn-primary" style="width:100%;" type="submit">Create account</button>
+        </form>
+
+        <form id="form-login" class="hidden">
+          <h1 style="font-size:22px;">Sign in</h1>
+          <p class="subtitle">Access your receipt verifier dashboard and API keys.</p>
+
+          <label for="log-phone">Phone number</label>
+          <div class="phone-row">
+            <div class="prefix-box">+251</div>
+            <input id="log-phone" required placeholder="9XX XXX XXX" />
+          </div>
+
+          <label for="log-pin">PIN</label>
+          <input id="log-pin" type="password" inputmode="numeric" required placeholder="••••" />
+
+          <button class="btn-primary" style="width:100%;" type="submit">Sign in</button>
+        </form>
+
+        <div id="auth-msg" class="msg-err"></div>
+      </div>
+    </section>
+
+    <section id="view-verify" class="hidden">
+      <h1>Verify receipt</h1>
+      <p class="subtitle">Verify Telebirr, M-Pesa, eBirr, or bank receipts and download or open the official receipt.</p>
+
+      <div class="card">
+        <div class="cat-tabs" id="cat-filter">
+          <button class="cat-pill active" data-cat="all" type="button">All</button>
+          <button class="cat-pill" data-cat="wallets" type="button">Wallets</button>
+          <button class="cat-pill" data-cat="core" type="button">PDF / Slip Banks</button>
+          <button class="cat-pill" data-cat="banks" type="button">Banks</button>
+          <button class="cat-pill" data-cat="rails" type="button">Rails &amp; MFI</button>
+        </div>
+
+        <form id="form-verify">
+          <div class="bank-select-row">
+            <label for="v-bank" style="margin:0;">Bank / Wallet</label>
+            <div id="selected-bank-preview" class="bank-preview"></div>
+          </div>
+          <select id="v-bank"></select>
+
+          <label for="v-ref">Receipt number or link</label>
+          <input id="v-ref" autocomplete="off" required placeholder="e.g. DLE9JR4PK9 or receipt link" />
+
+          <div id="extra-row" class="hidden">
+            <label for="v-extra" id="extra-label"></label>
+            <input id="v-extra" inputmode="numeric" />
+          </div>
+
+          <label for="v-amount">Expected amount in ETB (optional)</label>
+          <input id="v-amount" type="number" min="0" step="0.01" inputmode="decimal" />
+
+          <label style="display:flex;align-items:center;gap:8px;font-weight:600;margin-top:12px;cursor:pointer;">
+            <input id="v-auto-open" type="checkbox" checked style="width:auto;margin:0;" />
+            Open the receipt automatically when verified
+          </label>
+
+          <button id="btn-run-verify" class="btn-primary" type="submit">Verify receipt</button>
+        </form>
+
+        <div id="verify-box" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong id="verify-headline"></strong>
+            <span id="verify-status-pill" class="badge"></span>
+          </div>
+          <div id="verify-sub" class="hint" style="margin-top:6px;"></div>
+          <div id="verify-parsed-card" class="receipt-summary-card hidden"></div>
+          <div id="verify-open-wrap" style="margin-top:10px;"></div>
+          <div id="verify-actions" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-history" class="hidden">
+      <h1>Verification history</h1>
+      <p class="subtitle">Recent receipt verification checks and official receipt links.</p>
+      <div class="card" id="history-list"></div>
+    </section>
+
+    <section id="view-accounts" class="hidden">
+      <h1>My receiving accounts</h1>
+      <p class="subtitle">Add the accounts and phones where you receive money. CBE and CBE Birr need them to open the receipt, and for every bank we warn you when money did not go to your account.</p>
+
+      <div class="card" id="accounts-list">No accounts saved yet.</div>
+
+      <div class="card">
+        <h2>Add account</h2>
+        <form id="form-add-account">
+          <label for="acc-bank">Bank</label>
+          <select id="acc-bank"></select>
+
+          <label for="acc-num">Account number or phone</label>
+          <input id="acc-num" required placeholder="" />
+          <div id="acc-hint" class="hint"></div>
+
+          <button class="btn-primary" type="submit">+ Add account</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-subscription" class="hidden">
+      <h1>Your subscription</h1>
+      <div class="card">
+        <div class="kv-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="kv-label">Plan</span>
+            <span id="sub-badge" class="badge b-warn">Waiting for payment</span>
+          </div>
+          <div id="sub-plan-val" class="kv-val">Free</div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label">Paid on</div>
+          <div id="sub-paid-val" class="kv-val">—</div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label">Ends on</div>
+          <div id="sub-ends-val" class="kv-val">—</div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label">Status</div>
+          <div id="sub-status-val" class="kv-val">Active</div>
+        </div>
+
+        <label for="sub-select" style="margin-top:6px;">Select plan</label>
+        <select id="sub-select">
+          <option value="Free">Free (100 checks / month)</option>
+          <option value="Starter">Starter (1,000 checks / month)</option>
+          <option value="3 month">3 month (5,000 checks / month)</option>
+        </select>
+        <button id="btn-save-plan" class="btn-primary" type="button">Renew or change plan</button>
+        <div id="sub-msg" class="msg-ok"></div>
+      </div>
+    </section>
+
+    <section id="view-developers" class="hidden">
+      <h1>Developer API</h1>
+      <p class="subtitle">Use Receipt Verifier from your own website, bot or app.</p>
+
+      <div class="card">
+        <div class="kv-label">Current plan</div>
+        <div id="dev-plan" class="kv-val">Free</div>
+        <div id="dev-quota-sub" class="hint">100 checks per month</div>
+        <button class="btn-outline" style="margin-top:12px;" type="button" data-go="subscription">Upgrade plan</button>
+      </div>
+
+      <div class="card">
+        <div class="kv-label">This month</div>
+        <div id="dev-usage-val" class="kv-val">0 of 100 checks</div>
+        <div class="progress-bar"><div id="dev-progress" class="progress-fill" style="width:0%;"></div></div>
+        <div class="hint" style="margin-top:8px;" id="dev-reset"></div>
+      </div>
+
+      <div class="card">
+        <h2>API</h2>
+        
+        <div class="hint">API keys need a server, which GitHub Pages cannot run. Use your Worker address below.</div>
+
+        <pre id="curl-box"></pre>
+      </div>
+
+      <div class="card">
+        <h2>Recent requests</h2>
+        <div id="recent-reqs-list"></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="hidden">
+      <h1>Settings</h1>
+      <div class="card">
+        <h2>Business profile</h2>
+        <form id="form-profile">
+          <label for="set-biz">Business name</label>
+          <input id="set-biz" required />
+
+          <label for="set-phone">Phone number</label>
+          <input id="set-phone" disabled />
+
+          <label for="set-email">Email (optional)</label>
+          <input id="set-email" type="email" />
+
+          <label for="set-lang">Language</label>
+          <select id="set-lang">
+            <option value="English">English</option>
+            <option value="አማርኛ">አማርኛ</option>
+          </select>
+
+          <button class="btn-primary" type="submit">Save changes</button>
+          <div id="prof-msg" class="msg-ok"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Change PIN</h2>
+        <form id="form-pin">
+          <label for="pin-cur">Current PIN</label>
+          <input id="pin-cur" type="password" inputmode="numeric" required placeholder="••••" />
+
+          <label for="pin-new">New PIN</label>
+          <input id="pin-new" type="password" inputmode="numeric" required placeholder="••••" />
+
+          <label for="pin-conf">Confirm PIN</label>
+          <input id="pin-conf" type="password" inputmode="numeric" required placeholder="••••" />
+
+          <button class="btn-primary" type="submit">Change PIN</button>
+          <div id="pin-msg" class="msg-ok"></div>
+          <div id="pin-err" class="msg-err"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="./config.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
+</body>
+</html>
