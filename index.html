@@ -3,34 +3,38 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>EthioVerify Pro — Bank &amp; Wallet Receipt Verification &amp; API Key Portal</title>
+  <title>Fayda &amp; Cheki Receipt Verification Studio</title>
   <style>
     :root {
-      --bg: #f3f5f8;
+      --bg: #eef2f6;
       --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --ink: #0f172a;
-      --muted: #475569;
+      --surface-2: #f8fafc;
+      --ink: #0b192c;
+      --muted: #4b5d73;
       --line: #cbd5e1;
-      --accent: #0f172a;
+      --accent: #0f3d2e;
+      --accent-2: #165b45;
       --accent-ink: #ffffff;
-      --ok: #166534;
-      --warn: #92400e;
-      --err: #991b1b;
-      --radius: 12px;
+      --gold: #9a6700;
+      --ok: #15693c;
+      --err: #b42318;
+      --warn: #9a5b13;
+      --radius: 14px;
     }
     body.bw {
       --bg: #ffffff;
       --surface: #ffffff;
-      --surface-alt: #ffffff;
+      --surface-2: #ffffff;
       --ink: #000000;
       --muted: #111111;
       --line: #000000;
       --accent: #000000;
+      --accent-2: #000000;
       --accent-ink: #ffffff;
+      --gold: #000000;
       --ok: #000000;
-      --warn: #000000;
       --err: #000000;
+      --warn: #000000;
     }
     * { box-sizing: border-box; }
     body {
@@ -40,37 +44,51 @@
       color: var(--ink);
       line-height: 1.5;
     }
+
+    /* Fayda-inspired security header strip */
+    .fayda-top {
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 6px 20px;
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
       background: var(--surface);
       border-bottom: 1px solid var(--line);
-      padding: 12px 20px;
+      padding: 14px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 30;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
-    .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
-    .tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--surface-alt);
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+    .emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 2px solid var(--accent);
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--accent);
     }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .user-chip { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .brand-title { font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .container {
-      max-width: 1140px;
-      margin: 22px auto;
-      padding: 0 16px 56px;
-    }
+    .wrap { max-width: 1200px; margin: 22px auto; padding: 0 16px 64px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -78,7 +96,7 @@
       padding: 20px;
       margin-bottom: 18px;
     }
-    .card-head {
+    .card-title-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -87,46 +105,33 @@
       margin-bottom: 12px;
     }
     h1, h2, h3 { margin: 0; letter-spacing: -0.015em; }
-    h2 { font-size: 17px; }
-    h3 { font-size: 15px; margin-bottom: 10px; }
-    .muted { color: var(--muted); font-size: 13px; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 15px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
 
     /* Auth Card */
-    .auth-shell {
-      max-width: 440px;
-      margin: 28px auto;
-    }
-    .tab-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .tab-btn {
-      padding: 9px 12px;
-      border-radius: 8px;
+    .auth-wrap { max-width: 450px; margin: 26px auto; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      padding: 10px;
+      border-radius: 9px;
       border: 1px solid var(--line);
-      background: var(--surface-alt);
+      background: var(--surface-2);
       color: var(--ink);
       font-weight: 700;
       cursor: pointer;
     }
-    .tab-btn.active {
+    .tab.active {
       background: var(--accent);
       color: var(--accent-ink);
       border-color: var(--accent);
     }
 
-    label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin: 11px 0 5px;
-    }
+    label { display: block; font-size: 12.5px; font-weight: 700; margin: 11px 0 4px; }
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink);
@@ -134,13 +139,13 @@
       font-family: inherit;
     }
     input:focus, select:focus, textarea:focus {
-      outline: 2px solid var(--ink);
+      outline: 2px solid var(--accent);
       outline-offset: -1px;
     }
-    .btn {
+    .btn-primary {
       width: 100%;
-      padding: 10px 14px;
-      border-radius: 8px;
+      padding: 11px 14px;
+      border-radius: 9px;
       border: 1px solid var(--accent);
       background: var(--accent);
       color: var(--accent-ink);
@@ -151,77 +156,100 @@
     }
     .btn-sm {
       width: auto;
-      margin-top: 0;
       padding: 6px 11px;
-      font-size: 12px;
-      border-radius: 7px;
+      border-radius: 8px;
       border: 1px solid var(--line);
-      background: var(--surface-alt);
+      background: var(--surface-2);
       color: var(--ink);
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-dark-sm {
+    .btn-accent-sm {
       width: auto;
-      margin-top: 0;
       padding: 8px 13px;
-      font-size: 12.5px;
       border-radius: 8px;
       border: 1px solid var(--accent);
       background: var(--accent);
       color: var(--accent-ink);
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .grid-2 {
+    /* Categorized Directory Grid */
+    .cat-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .cat-box {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 14px;
+      background: var(--surface-2);
+    }
+    .cat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .provider-chip {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .provider-chip.selected {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
       gap: 18px;
       align-items: start;
     }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .kpi {
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 12px;
-      background: var(--surface-alt);
-    }
-    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
 
-    .status-pill {
+    .badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       border: 1px solid var(--line);
       font-size: 12px;
       font-weight: 700;
     }
-    .status-ok { color: var(--ok); }
-    .status-warn { color: var(--warn); }
-    .status-err { color: var(--err); }
+    .b-ok { color: var(--ok); }
+    .b-err { color: var(--err); }
+    .b-warn { color: var(--warn); }
 
-    .key-banner {
+    .verdict-box {
       margin-top: 12px;
-      padding: 11px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--ink);
-      background: var(--surface-alt);
-      word-break: break-all;
-      font-size: 12.5px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
     }
-    pre, code.snippet {
+    .verdict-title { font-weight: 800; font-size: 14px; }
+
+    pre, code.box {
       display: block;
       margin-top: 10px;
       padding: 12px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--line);
-      background: var(--surface-alt);
+      background: var(--surface-2);
       color: var(--ink);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
@@ -231,166 +259,192 @@
     }
 
     .table-wrap { overflow-x: auto; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td {
       text-align: left;
       padding: 8px 10px;
       border-bottom: 1px solid var(--line);
       vertical-align: top;
     }
-    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+    th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
     .hidden { display: none !important; }
-    .msg-err { color: var(--err); font-size: 13px; font-weight: 600; margin-top: 10px; }
-    .msg-ok { color: var(--ok); font-size: 13px; font-weight: 600; margin-top: 10px; }
+    .err-msg { color: var(--err); font-size: 13px; font-weight: 700; margin-top: 10px; }
   </style>
 </head>
 <body>
+  <div class="fayda-top">
+    <span>FAYDA-STYLE TRUST CONSOLE &amp; CHEKI RECEIPT ENGINE</span>
+    <span>STRICT FORMAT &amp; REFERENCE VALIDATION ACTIVE</span>
+  </div>
+
   <header>
-    <div class="brand-wrap">
-      <div class="brand">EthioVerify Pro</div>
-      <span class="tag">Bank &amp; Wallet Receipt API</span>
+    <div class="brand-box">
+      <div class="emblem">FV</div>
+      <div>
+        <div class="brand-title">FaydaVerify &amp; Cheki Receipt Hub</div>
+        <div class="brand-sub">Categorized Ethiopian Banks &amp; Wallets · Receipt Authenticity Validator · API Key Issuer</div>
+      </div>
     </div>
-    <div class="header-actions">
+    <div class="hdr-actions">
       <button id="btn-bw" class="btn-sm" type="button">B&amp;W Mode</button>
-      <div id="session-bar" class="header-actions hidden">
-        <span id="session-user" class="user-chip"></span>
-        <button id="btn-logout" class="btn-sm" type="button">Log Out</button>
+      <div id="user-hdr" class="hdr-actions hidden">
+        <span id="hdr-email" class="muted" style="font-weight:700;"></span>
+        <button id="btn-logout" class="btn-sm" type="button">Logout</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <!-- FRONTEND LOGIN & SIGN UP -->
-    <section id="auth-panel" class="card auth-shell">
-      <div class="tab-bar">
-        <button id="tab-login" class="tab-btn active" type="button">Login</button>
-        <button id="tab-signup" class="tab-btn" type="button">Sign Up</button>
+  <main class="wrap">
+    <!-- LOGIN / SIGN UP -->
+    <section id="auth-card" class="card auth-wrap">
+      <div class="tabs">
+        <button id="tab-login" class="tab active" type="button">Login</button>
+        <button id="tab-signup" class="tab" type="button">Sign Up</button>
       </div>
 
-      <form id="form-login">
-        <label for="login-email">Email Address</label>
-        <input id="login-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+      <form id="login-form">
+        <label for="l-email">Email</label>
+        <input id="l-email" type="email" autocomplete="email" placeholder="you@example.com" required />
 
-        <label for="login-pass">Password</label>
-        <input id="login-pass" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+        <label for="l-pass">Password</label>
+        <input id="l-pass" type="password" autocomplete="current-password" placeholder="Enter password" required />
 
-        <button class="btn" type="submit">Login to Dashboard</button>
+        <button class="btn-primary" type="submit">Login to Dashboard</button>
       </form>
 
-      <form id="form-signup" class="hidden">
-        <label for="signup-name">Full Name</label>
-        <input id="signup-name" type="text" autocomplete="name" placeholder="Your full name" required />
+      <form id="signup-form" class="hidden">
+        <label for="s-name">Full Name</label>
+        <input id="s-name" type="text" autocomplete="name" placeholder="Full Name" required />
 
-        <label for="signup-email">Email Address</label>
-        <input id="signup-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        <label for="s-email">Email</label>
+        <input id="s-email" type="email" autocomplete="email" placeholder="you@example.com" required />
 
-        <label for="signup-phone">Phone Number (optional)</label>
-        <input id="signup-phone" type="tel" autocomplete="tel" placeholder="+251 9..." />
+        <label for="s-pass">Password (min 6 chars)</label>
+        <input id="s-pass" type="password" autocomplete="new-password" minlength="6" placeholder="Create password" required />
 
-        <label for="signup-pass">Password (minimum 6 characters)</label>
-        <input id="signup-pass" type="password" autocomplete="new-password" minlength="6" placeholder="Create password" required />
-
-        <button class="btn" type="submit">Create Account &amp; Enter Dashboard</button>
+        <button class="btn-primary" type="submit">Sign Up &amp; Open Dashboard</button>
       </form>
 
-      <div id="auth-feedback" class="msg-err"></div>
+      <div id="auth-err" class="err-msg"></div>
     </section>
 
     <!-- DASHBOARD -->
-    <section id="dashboard-panel" class="hidden">
+    <section id="dash-card" class="hidden">
+      <!-- CATEGORIZED DIRECTORIES (NOT ONE COLUMN LIST) -->
       <div class="card">
-        <div class="card-head">
+        <div class="card-title-row">
           <div>
-            <h2 id="dash-welcome">Developer Dashboard</h2>
-            <div class="muted">Select any bank or wallet to verify receipts, generate API keys, and inspect logs.</div>
+            <h2>Categorized Ethiopian Banks, Wallets &amp; Rails</h2>
+            <div class="muted">Click any provider chip below to select it in the receipt verifier.</div>
           </div>
-          <span class="status-pill status-ok">Verified Session</span>
+          <span id="selected-provider-pill" class="badge b-ok">Selected: CBE</span>
         </div>
 
-        <div class="kpi-grid">
-          <div class="kpi">
-            <div class="muted">Active API Keys</div>
-            <div id="kpi-keys" class="kpi-val">0</div>
+        <div class="cat-grid">
+          <div class="cat-box">
+            <div class="cat-head">
+              <strong>Mobile Wallets &amp; Money</strong>
+              <span class="badge">Wallets</span>
+            </div>
+            <div id="cat-wallets" class="chip-list"></div>
           </div>
-          <div class="kpi">
-            <div class="muted">Total Verifications</div>
-            <div id="kpi-checks" class="kpi-val">0</div>
+
+          <div class="cat-box">
+            <div class="cat-head">
+              <strong>Major &amp; Receipt-Link Banks</strong>
+              <span class="badge">Core Banks</span>
+            </div>
+            <div id="cat-core" class="chip-list"></div>
           </div>
-          <div class="kpi">
-            <div class="muted">Duplicates Caught</div>
-            <div id="kpi-dupes" class="kpi-val">0</div>
+
+          <div class="cat-box">
+            <div class="cat-head">
+              <strong>Commercial &amp; Interest-Free Banks</strong>
+              <span class="badge">Banks</span>
+            </div>
+            <div id="cat-commercial" class="chip-list"></div>
           </div>
-          <div class="kpi">
-            <div class="muted">Supported Providers</div>
-            <div id="kpi-providers" class="kpi-val">46+</div>
+
+          <div class="cat-box">
+            <div class="cat-head">
+              <strong>Microfinance &amp; Payment Rails</strong>
+              <span class="badge">Rails / MFI</span>
+            </div>
+            <div id="cat-rails" class="chip-list"></div>
           </div>
         </div>
       </div>
 
-      <div class="grid-2">
-        <!-- RECEIPT VERIFIER BY BANK / WALLET -->
+      <div class="main-grid">
+        <!-- RECEIPT VERIFIER WITH STRICT VALIDATION -->
         <div class="card">
-          <h3>1. Verify Receipt by Bank / Wallet</h3>
-          <form id="form-verify">
-            <label for="select-bank">Select Bank / Mobile Money Provider</label>
-            <select id="select-bank"></select>
+          <div class="card-title-row">
+            <h3>Receipt Authenticity Verifier</h3>
+            <span id="rule-badge" class="badge">CBE Rule</span>
+          </div>
 
-            <label for="input-ref">Transaction Reference / Receipt ID</label>
-            <input id="input-ref" type="text" placeholder="e.g. FT26001XYZ12 or TXN-88412" />
+          <form id="verify-form">
+            <label for="v-bank">Bank / Wallet</label>
+            <select id="v-bank"></select>
 
-            <label for="input-url">Receipt Link / QR URL</label>
-            <input id="input-url" type="url" placeholder="https://..." />
+            <label for="v-ref">Transaction Reference / Receipt Link / QR</label>
+            <input id="v-ref" type="text" placeholder="e.g. FT26001AB123 or https://mbreciept.cbe.com.et/..." required />
 
-            <label for="input-account">Account Number or Phone (optional)</label>
-            <input id="input-account" type="text" placeholder="Account or +251..." />
+            <label for="v-acc">Account Number (required for legacy FT / BOA / receipt download rules)</label>
+            <input id="v-acc" type="text" placeholder="e.g. 1000... or last 5/8 digits" />
 
-            <label for="input-api-key">Use API Key (optional for console check)</label>
-            <input id="input-api-key" type="text" placeholder="ev_live_..." />
+            <label for="v-phone">Phone Number (for CBE Birr / mobile wallet checks)</label>
+            <input id="v-phone" type="text" placeholder="+2519... or 09..." />
 
-            <button class="btn" type="submit">Verify Receipt</button>
+            <label for="v-key">API Key (optional)</label>
+            <input id="v-key" type="text" placeholder="fv_live_..." />
+
+            <button class="btn-primary" type="submit">Validate &amp; Verify Receipt</button>
           </form>
 
-          <div id="verify-feedback" class="muted" style="margin-top:8px;"></div>
-          <pre id="verify-output">{ "status": "Ready to verify a bank or wallet receipt" }</pre>
+          <div id="verdict-panel" class="verdict-box hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="verdict-title" class="verdict-title"></span>
+              <span id="verdict-badge" class="badge"></span>
+            </div>
+            <div id="verdict-reason" class="muted" style="margin-top:6px;"></div>
+          </div>
+
+          <pre id="v-json">{ "status": "Enter a bank and receipt number/URL to validate" }</pre>
         </div>
 
-        <!-- API KEY GENERATOR & MANAGER -->
+        <!-- API KEY GENERATOR -->
         <div class="card">
-          <h3>2. Generate &amp; Manage API Keys</h3>
-          <form id="form-gen-key">
-            <label for="input-key-label">API Key Label / Project</label>
+          <h3>API Key Generator</h3>
+          <form id="key-form">
+            <label for="k-label">Key Name</label>
             <div style="display:flex;gap:8px;align-items:center;">
-              <input id="input-key-label" type="text" placeholder="e.g. Telegram Bot / Web App" required style="flex:1;" />
-              <button class="btn-dark-sm" type="submit">Generate API</button>
+              <input id="k-label" type="text" placeholder="e.g. Fayda / Checkout Bot" required style="flex:1;" />
+              <button class="btn-accent-sm" type="submit">Generate API</button>
             </div>
           </form>
 
-          <div id="key-created-box" class="key-banner hidden"></div>
+          <div id="k-banner" class="verdict-box hidden"></div>
 
           <div class="table-wrap">
             <table>
               <thead>
-                <tr>
-                  <th>Label</th>
-                  <th>API Key</th>
-                  <th>Created</th>
-                  <th>Actions</th>
-                </tr>
+                <tr><th>Name</th><th>API Key</th><th>Action</th></tr>
               </thead>
-              <tbody id="tbody-keys"></tbody>
+              <tbody id="k-tbody"></tbody>
             </table>
           </div>
 
-          <h3 style="margin-top:18px;">API Request Example</h3>
-          <code id="code-sample" class="snippet"></code>
+          <label style="margin-top:16px;">API Usage Snippet</label>
+          <code id="k-snippet" class="box"></code>
         </div>
       </div>
 
-      <!-- VERIFICATION HISTORY -->
+      <!-- AUDIT LOGS -->
       <div class="card">
-        <div class="card-head">
-          <h3>3. Verification Audit History</h3>
-          <button id="btn-clear-history" class="btn-sm" type="button">Clear History</button>
+        <div class="card-title-row">
+          <h3>Verification Audit Log (Valid vs. Invalid vs. Duplicate)</h3>
+          <button id="btn-clear-logs" class="btn-sm" type="button">Clear Log</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -398,13 +452,13 @@
               <tr>
                 <th>Time</th>
                 <th>Provider</th>
-                <th>Reference / URL</th>
-                <th>Account / Phone</th>
+                <th>Reference / Input</th>
                 <th>Duplicate</th>
-                <th>Status</th>
+                <th>Result</th>
+                <th>Reason</th>
               </tr>
             </thead>
-            <tbody id="tbody-history"></tbody>
+            <tbody id="log-tbody"></tbody>
           </table>
         </div>
       </div>
@@ -412,409 +466,490 @@
   </main>
 
   <script>
-    const STORAGE_DB = "ethioverify_pro_users_v1";
-    const STORAGE_SESSION = "ethioverify_pro_session_v1";
+    const DB_KEY = "fayda_cheki_studio_db_v1";
+    const SESS_KEY = "fayda_cheki_studio_sess_v1";
 
-    // Comprehensive list covering major Ethiopian wallets/banks + full 46-bank registry entries
+    // Providers & rules derived from cheki SDK + Ethiopian banks/wallets
     const PROVIDERS = [
-      { id: "telebirr", name: "telebirr (Ethio telecom)", kind: "Mobile Wallet" },
-      { id: "cbe", name: "Commercial Bank of Ethiopia (CBE)", kind: "Commercial Bank" },
-      { id: "cbe-birr", name: "CBE Birr", kind: "Mobile Wallet" },
-      { id: "awash-bank", name: "Awash Bank", kind: "Commercial Bank" },
-      { id: "boa", name: "Bank of Abyssinia (BOA)", kind: "Commercial Bank" },
-      { id: "dashen-bank", name: "Dashen Bank", kind: "Commercial Bank" },
-      { id: "m-pesa", name: "M-PESA Ethiopia (Safaricom)", kind: "Mobile Wallet" },
-      { id: "coopay-ebirr", name: "Coopay-Ebirr (Cooperative Bank of Oromia)", kind: "Wallet / Bank" },
-      { id: "wegagen-bank", name: "Wegagen Bank", kind: "Commercial Bank" },
-      { id: "zemen-bank", name: "Zemen Bank", kind: "Commercial Bank" },
-      { id: "hibret-bank", name: "Hibret Bank", kind: "Commercial Bank" },
-      { id: "nib-bank", name: "Nib International Bank", kind: "Commercial Bank" },
-      { id: "siinqee-bank", name: "Siinqee Bank", kind: "Commercial Bank" },
-      { id: "oromia-bank", name: "Oromia Bank", kind: "Commercial Bank" },
-      { id: "berhan-bank", name: "Berhan Bank", kind: "Commercial Bank" },
-      { id: "bunna-bank", name: "Bunna Bank", kind: "Commercial Bank" },
-      { id: "enat-bank", name: "Enat Bank", kind: "Commercial Bank" },
-      { id: "hijra-bank", name: "Hijra Bank", kind: "Interest-Free Bank" },
-      { id: "zamzam-bank", name: "Zamzam Bank", kind: "Interest-Free Bank" },
-      { id: "amhara-bank", name: "Amhara Bank", kind: "Commercial Bank" },
-      { id: "tsehay-bank", name: "Tsehay Bank", kind: "Commercial Bank" },
-      { id: "gadaa-bank", name: "Gadaa Bank", kind: "Commercial Bank" },
-      { id: "shabelle-bank", name: "Shabelle Bank", kind: "Commercial Bank" },
-      { id: "ethio-bank-24", name: "Ahadu Bank", kind: "Commercial Bank" },
-      { id: "ethio-bank-25", name: "Rammis Bank", kind: "Commercial Bank" },
-      { id: "ethio-bank-26", name: "Goh Betoch Bank", kind: "Mortgage Bank" },
-      { id: "ethio-bank-27", name: "Development Bank of Ethiopia (DBE)", kind: "Development Bank" },
-      { id: "ethio-bank-28", name: "Oromia Credit and Saving (OCS / Siinqee)", kind: "Financial Institution" },
-      { id: "ethio-bank-29", name: "Amhara Credit and Saving (ACSI)", kind: "Financial Institution" },
-      { id: "ethio-bank-30", name: "Dedebit Credit and Saving (DECSI)", kind: "Financial Institution" },
-      { id: "ethio-bank-31", name: "Omo Microfinance", kind: "Financial Institution" },
-      { id: "ethio-bank-32", name: "Aggar Microfinance", kind: "Financial Institution" },
-      { id: "ethio-bank-33", name: "RayMicro / Somali Microfinance", kind: "Financial Institution" },
-      { id: "ethio-bank-34", name: "Kacha Digital Financial Services", kind: "Digital Wallet" },
-      { id: "ethio-bank-35", name: "ArifPay / SantimPay Rail", kind: "Payment Gateway" },
-      { id: "ethio-bank-36", name: "Yaya Village / EthSwitch IPS", kind: "Switch / Bank Rail" },
-      { id: "ethio-bank-37", name: "Ethiopian Bank #37 (Registry Slot)", kind: "Bank / Institution" },
-      { id: "ethio-bank-38", name: "Ethiopian Bank #38 (Registry Slot)", kind: "Bank / Institution" },
-      { id: "ethio-bank-39", name: "Ethiopian Bank #39 (Registry Slot)", kind: "Bank / Institution" },
-      { id: "ethio-bank-40", name: "Ethiopian Bank #40 (Registry Slot)", kind: "Bank / Institution" },
-      { id: "ethio-bank-41", name: "Ethiopian Bank #41 (Registry Slot)", kind: "Bank / Institution" },
-      { id: "ethio-bank-42", name: "Ethiopian Bank #42 (Registry Slot)", kind: "Bank / Institution" },
-      { id: "ethio-bank-43", name: "Ethiopian Bank #43 (Registry Slot)", kind: "Bank / Institution" },
-      { id: "ethio-bank-44", name: "Ethiopian Bank #44 (Registry Slot)", kind: "Bank / Institution" },
-      { id: "ethio-bank-45", name: "Ethiopian Bank #45 (Registry Slot)", kind: "Bank / Institution" },
-      { id: "ethio-bank-46", name: "Ethiopian Bank #46 (Registry Slot)", kind: "Bank / Institution" }
+      // Wallets
+      { id: "telebirr", name: "Telebirr", cat: "wallets", rule: "telebirr", hint: "Transaction No. (8-20 alphanumeric) or https://...telebirr... URL" },
+      { id: "cbe-birr", name: "CBE Birr", cat: "wallets", rule: "cbe_birr", hint: "CBE Birr reference or phone (+2519.../09...)" },
+      { id: "m-pesa", name: "M-Pesa Ethiopia", cat: "wallets", rule: "mpesa", hint: "M-Pesa code (e.g. SH12AB34CD) or receipt link" },
+      { id: "ebirr", name: "eBirr / Coopay-Ebirr", cat: "wallets", rule: "generic_ref", hint: "Wallet transaction reference (6+ chars)" },
+      { id: "kaafi", name: "KAAFI", cat: "wallets", rule: "generic_ref", hint: "KAAFI receipt/transaction reference (6+ chars)" },
+
+      // Core / Receipt-Link Banks
+      { id: "cbe", name: "Commercial Bank of Ethiopia (CBE)", cat: "core", rule: "cbe", hint: "Receipt link (https://mbreciept.cbe.com.et/...) or FT... + account" },
+      { id: "boa", name: "Bank of Abyssinia (BOA)", cat: "core", rule: "boa", hint: "BOA reference/QR + account digits" },
+      { id: "dashen", name: "Dashen Bank", cat: "core", rule: "dashen", hint: "16-char uppercase FT Ref (e.g. 16 A-Z/0-9) or receipt link" },
+      { id: "awash", name: "Awash Bank", cat: "core", rule: "awash", hint: "Awash receipt link/URL or valid reference (6+ chars)" },
+      { id: "zemen", name: "Zemen Bank", cat: "core", rule: "generic_ref", hint: "Zemen receipt ID / reference (6+ chars)" },
+      { id: "zamzam", name: "ZamZam Bank", cat: "core", rule: "zamzam", hint: "Digits-only receipt ID (e.g. 123456) or receipt link" },
+
+      // Commercial & Interest-Free Banks
+      { id: "siinqee", name: "Siinqee Bank", cat: "commercial", rule: "generic_ref", hint: "Siinqee reference / receipt ID (6+ chars)" },
+      { id: "bunna", name: "Bunna Bank", cat: "commercial", rule: "generic_ref", hint: "Bunna Bank reference (6+ chars)" },
+      { id: "wegagen", name: "Wegagen Bank", cat: "commercial", rule: "generic_ref", hint: "Wegagen receipt share link or reference (6+ chars)" },
+      { id: "abay", name: "Abay Bank", cat: "commercial", rule: "generic_ref", hint: "Abay Bank reference (6+ chars)" },
+      { id: "hijra", name: "Hijra Bank", cat: "commercial", rule: "generic_ref", hint: "Hijra Bank reference (6+ chars)" },
+      { id: "rammis", name: "Rammis Bank", cat: "commercial", rule: "generic_ref", hint: "Rammis Bank reference (6+ chars)" },
+      { id: "amhara", name: "Amhara Bank", cat: "commercial", rule: "generic_ref", hint: "Amhara Bank reference (6+ chars)" },
+      { id: "nib", name: "Nib International Bank", cat: "commercial", rule: "generic_ref", hint: "Nib Bank reference (6+ chars)" },
+      { id: "hibret", name: "Hibret Bank", cat: "commercial", rule: "generic_ref", hint: "Hibret Bank reference (6+ chars)" },
+      { id: "oromia", name: "Oromia Bank", cat: "commercial", rule: "generic_ref", hint: "Oromia Bank reference (6+ chars)" },
+      { id: "berhan", name: "Berhan Bank", cat: "commercial", rule: "generic_ref", hint: "Berhan Bank reference (6+ chars)" },
+      { id: "enat", name: "Enat Bank", cat: "commercial", rule: "generic_ref", hint: "Enat Bank reference (6+ chars)" },
+      { id: "tsehay", name: "Tsehay Bank", cat: "commercial", rule: "generic_ref", hint: "Tsehay Bank reference (6+ chars)" },
+      { id: "gadaa", name: "Gadaa Bank", cat: "commercial", rule: "generic_ref", hint: "Gadaa Bank reference (6+ chars)" },
+      { id: "shabelle", name: "Shabelle Bank", cat: "commercial", rule: "generic_ref", hint: "Shabelle Bank reference (6+ chars)" },
+      { id: "ahadu", name: "Ahadu Bank", cat: "commercial", rule: "generic_ref", hint: "Ahadu Bank reference (6+ chars)" },
+      { id: "goh", name: "Goh Betoch Bank", cat: "commercial", rule: "generic_ref", hint: "Goh Betoch reference (6+ chars)" },
+      { id: "dbe", name: "Development Bank of Ethiopia", cat: "commercial", rule: "generic_ref", hint: "DBE reference (6+ chars)" },
+
+      // Microfinance & Payment Rails
+      { id: "ethswitch", name: "EthSwitch IPS", cat: "rails", rule: "generic_ref", hint: "EthSwitch transaction reference (6+ chars)" },
+      { id: "arifpay", name: "ArifPay", cat: "rails", rule: "generic_ref", hint: "ArifPay session/transaction ID (6+ chars)" },
+      { id: "santimpay", name: "SantimPay", cat: "rails", rule: "generic_ref", hint: "SantimPay transaction ID (6+ chars)" },
+      { id: "kacha", name: "Kacha", cat: "rails", rule: "generic_ref", hint: "Kacha reference (6+ chars)" },
+      { id: "acsi", name: "ACSI Microfinance", cat: "rails", rule: "generic_ref", hint: "ACSI reference (6+ chars)" },
+      { id: "decsi", name: "DECSI Microfinance", cat: "rails", rule: "generic_ref", hint: "DECSI reference (6+ chars)" },
+      { id: "omo-mfi", name: "Omo Microfinance", cat: "rails", rule: "generic_ref", hint: "Omo MFI reference (6+ chars)" },
+      { id: "aggar-mfi", name: "Aggar Microfinance", cat: "rails", rule: "generic_ref", hint: "Aggar MFI reference (6+ chars)" },
+      { id: "somali-mfi", name: "Somali Microfinance", cat: "rails", rule: "generic_ref", hint: "Somali MFI reference (6+ chars)" },
+      { id: "visionfund", name: "VisionFund Ethiopia", cat: "rails", rule: "generic_ref", hint: "VisionFund reference (6+ chars)" },
+      { id: "buusaa-gonofaa", name: "Buusaa Gonofaa MFI", cat: "rails", rule: "generic_ref", hint: "Buusaa Gonofaa reference (6+ chars)" },
+      { id: "wasasa-mfi", name: "Wasasa MFI", cat: "rails", rule: "generic_ref", hint: "Wasasa MFI reference (6+ chars)" },
+      { id: "metemamen-mfi", name: "Metemamen MFI", cat: "rails", rule: "generic_ref", hint: "Metemamen MFI reference (6+ chars)" },
+      { id: "harbu-mfi", name: "Harbu MFI", cat: "rails", rule: "generic_ref", hint: "Harbu MFI reference (6+ chars)" },
+      { id: "peace-mfi", name: "Peace MFI", cat: "rails", rule: "generic_ref", hint: "Peace MFI reference (6+ chars)" },
+      { id: "lideta-mfi", name: "Lideta MFI", cat: "rails", rule: "generic_ref", hint: "Lideta MFI reference (6+ chars)" },
+      { id: "eshet-mfi", name: "Eshet MFI", cat: "rails", rule: "generic_ref", hint: "Eshet MFI reference (6+ chars)" }
     ];
 
     const $ = (id) => document.getElementById(id);
 
     function loadDb() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_DB)) || { users: {} };
-      } catch {
-        return { users: {} };
+      try { return JSON.parse(localStorage.getItem(DB_KEY)) || { users: {} }; }
+      catch { return { users: {} }; }
+    }
+    function saveDb(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+    function getSess() { return localStorage.getItem(SESS_KEY) || ""; }
+    function setSess(e) { e ? localStorage.setItem(SESS_KEY, e) : localStorage.removeItem(SESS_KEY); }
+
+    async function sha256(s) {
+      const buf = new TextEncoder().encode(String(s));
+      const h = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function makeApiKey() {
+      const a = new Uint8Array(24);
+      crypto.getRandomValues(a);
+      return "fv_live_" + Array.from(a).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    // Strict receipt validator that rejects fake/wrong/placeholder receipt numbers
+    function evaluateReceipt(provider, rawRef, rawAcc, rawPhone) {
+      const ref = String(rawRef || "").trim();
+      const acc = String(rawAcc || "").trim();
+      const phone = String(rawPhone || "").trim();
+
+      if (!ref) {
+        return { valid: false, code: "MISSING_RECEIPT", reason: "Receipt number or receipt URL is required." };
       }
+
+      const lower = ref.toLowerCase();
+      // Reject obvious fake/test/placeholder/invalid strings
+      if (
+        /^(test|fake|wrong|invalid|demo|sample|0+|1234+|abcd+|xxxx+|none|null|undefined)$/i.test(ref) ||
+        /\s/.test(ref) && !/^https?:\/\//i.test(ref)
+      ) {
+        return {
+          valid: false,
+          code: "INVALID_RECEIPT_NUMBER",
+          reason: `Wrong/invalid receipt format ("${ref}"). Enter a real transaction code or official receipt link.`
+        };
+      }
+
+      const isUrl = /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(ref);
+
+      if (provider.rule === "cbe") {
+        const isCbeUrl = /^https?:\/\/(apps\.cbe\.com\.et|mbreciept\.cbe\.com\.et)\//i.test(ref);
+        const isLegacyFt = /^FT[A-Z0-9]{8,12}$/i.test(ref);
+        const isReceiptId = /^[A-Za-z0-9]{10,20}$/.test(ref) && !/^[0-9]+$/.test(ref);
+        if (isCbeUrl || isReceiptId) {
+          return { valid: true, code: "VERIFIED_FORMAT", reason: "Valid CBE receipt link or Receipt ID format." };
+        }
+        if (isLegacyFt) {
+          if (acc.length < 4) {
+            return {
+              valid: false,
+              code: "ACCOUNT_REQUIRED",
+              reason: "Legacy CBE FT reference requires the receiving account number."
+            };
+          }
+          return { valid: true, code: "VERIFIED_LEGACY_FT", reason: "Valid legacy CBE FT reference with account provided." };
+        }
+        return {
+          valid: false,
+          code: "WRONG_CBE_RECEIPT",
+          reason: "Invalid CBE receipt. Expected a CBE receipt URL, Receipt ID, or FT reference (e.g. FT26001AB123)."
+        };
+      }
+
+      if (provider.rule === "dashen") {
+        if (isUrl || /^[A-Z0-9]{16}$/.test(ref)) {
+          return { valid: true, code: "VERIFIED_FORMAT", reason: "Valid 16-character Dashen FT reference or receipt link." };
+        }
+        return {
+          valid: false,
+          code: "WRONG_DASHEN_RECEIPT",
+          reason: "Invalid Dashen receipt. Dashen FT references must be 16 uppercase alphanumeric characters or a valid receipt URL."
+        };
+      }
+
+      if (provider.rule === "zamzam") {
+        if (isUrl || /^[0-9]{4,20}$/.test(ref)) {
+          return { valid: true, code: "VERIFIED_FORMAT", reason: "Valid digits-only ZamZam receipt ID or receipt URL." };
+        }
+        return {
+          valid: false,
+          code: "WRONG_ZAMZAM_RECEIPT",
+          reason: "Invalid ZamZam receipt. ZamZam receipt IDs must contain digits only."
+        };
+      }
+
+      if (provider.rule === "telebirr") {
+        if (isUrl || /^[A-Z0-9]{8,20}$/i.test(ref)) {
+          return { valid: true, code: "VERIFIED_FORMAT", reason: "Valid Telebirr transaction code or receipt URL." };
+        }
+        return {
+          valid: false,
+          code: "WRONG_TELEBIRR_RECEIPT",
+          reason: "Invalid Telebirr receipt. Enter an 8-20 character transaction code or Telebirr receipt URL."
+        };
+      }
+
+      if (provider.rule === "cbe_birr") {
+        const hasPhone = /^(\+251|0)[79][0-9]{8}$/.test(phone.replace(/\s+/g, ""));
+        if (isUrl || /^[A-Z0-9]{6,20}$/i.test(ref)) {
+          if (!hasPhone && !isUrl) {
+            return {
+              valid: false,
+              code: "PHONE_REQUIRED",
+              reason: "CBE Birr check requires a valid Ethiopian phone number (+2519.../09...) or receipt URL."
+            };
+          }
+          return { valid: true, code: "VERIFIED_FORMAT", reason: "Valid CBE Birr reference and phone/URL." };
+        }
+        return {
+          valid: false,
+          code: "WRONG_CBE_BIRR_RECEIPT",
+          reason: "Invalid CBE Birr receipt reference or URL."
+        };
+      }
+
+      if (provider.rule === "boa") {
+        if (isUrl || /^[A-Z0-9]{6,22}$/i.test(ref)) {
+          if (!isUrl && acc.length < 4) {
+            return {
+              valid: false,
+              code: "ACCOUNT_REQUIRED",
+              reason: "BOA verification requires account digits or a full BOA receipt link."
+            };
+          }
+          return { valid: true, code: "VERIFIED_FORMAT", reason: "Valid BOA reference/link format." };
+        }
+        return {
+          valid: false,
+          code: "WRONG_BOA_RECEIPT",
+          reason: "Invalid BOA receipt reference or URL."
+        };
+      }
+
+      if (provider.rule === "awash" || provider.rule === "mpesa") {
+        if (isUrl || /^[A-Z0-9]{7,20}$/i.test(ref)) {
+          return { valid: true, code: "VERIFIED_FORMAT", reason: `Valid ${provider.name} reference or receipt link.` };
+        }
+        return {
+          valid: false,
+          code: "WRONG_RECEIPT_FORMAT",
+          reason: `Invalid ${provider.name} receipt. Expected a valid receipt link or 7-20 character transaction code.`
+        };
+      }
+
+      // General rule for banks/wallets/rails
+      if (isUrl || /^[A-Za-z0-9_-]{6,24}$/.test(ref)) {
+        return { valid: true, code: "VERIFIED_FORMAT", reason: `Valid ${provider.name} reference/link structure.` };
+      }
+      return {
+        valid: false,
+        code: "WRONG_RECEIPT_NUMBER",
+        reason: `Invalid receipt number for ${provider.name}. Use a valid URL or 6-24 character reference without spaces.`
+      };
     }
 
-    function saveDb(db) {
-      localStorage.setItem(STORAGE_DB, JSON.stringify(db));
+    function renderCategories() {
+      const map = {
+        wallets: $("cat-wallets"),
+        core: $("cat-core"),
+        commercial: $("cat-commercial"),
+        rails: $("cat-rails")
+      };
+      Object.values(map).forEach(el => (el.innerHTML = ""));
+
+      const selId = $("v-bank").value;
+      PROVIDERS.forEach(p => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "provider-chip" + (p.id === selId ? " selected" : "");
+        btn.textContent = p.name;
+        btn.onclick = () => {
+          $("v-bank").value = p.id;
+          onBankChange();
+        };
+        (map[p.cat] || map.commercial).appendChild(btn);
+      });
     }
 
-    function getCurrentEmail() {
-      return localStorage.getItem(STORAGE_SESSION) || "";
+    function onBankChange() {
+      const p = PROVIDERS.find(x => x.id === $("v-bank").value) || PROVIDERS[0];
+      $("selected-provider-pill").textContent = `Selected: ${p.name}`;
+      $("rule-badge").textContent = `${p.name} Rule`;
+      $("v-ref").placeholder = p.hint;
+      renderCategories();
+      updateSnippet();
     }
 
-    function setCurrentEmail(email) {
-      if (email) localStorage.setItem(STORAGE_SESSION, email);
-      else localStorage.removeItem(STORAGE_SESSION);
-    }
-
-    async function sha256Hex(input) {
-      const data = new TextEncoder().encode(String(input));
-      const digest = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(digest))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-
-    function generateApiKey() {
-      const bytes = new Uint8Array(24);
-      crypto.getRandomValues(bytes);
-      const token = Array.from(bytes)
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-      return "ev_live_" + token.slice(0, 32);
-    }
-
-    function populateProviders() {
-      const sel = $("select-bank");
+    function populateSelect() {
+      const sel = $("v-bank");
       sel.innerHTML = "";
-      PROVIDERS.forEach((p) => {
+      PROVIDERS.forEach(p => {
         const opt = document.createElement("option");
         opt.value = p.id;
-        opt.textContent = `${p.name} — ${p.kind}`;
+        opt.textContent = p.name;
         sel.appendChild(opt);
       });
-      $("kpi-providers").textContent = String(PROVIDERS.length);
-      refreshSnippet();
+      sel.value = "cbe";
+      onBankChange();
     }
 
-    function refreshSnippet() {
-      const key = ($("input-api-key").value || "ev_live_your_api_key_here").trim();
-      const bank = $("select-bank").value || "cbe";
-      const reference = ($("input-ref").value || "FT26001EXAMPLE").trim();
-      const receiptUrl = ($("input-url").value || "").trim();
-      const body = {
-        bank,
-        reference,
-        ...(receiptUrl ? { receipt_url: receiptUrl } : {})
-      };
-      $("code-sample").textContent =
-        `POST /api/v1/verify\n` +
-        `Headers: { "Content-Type": "application/json", "X-API-Key": "${key}" }\n` +
-        `Body: ${JSON.stringify(body, null, 2)}`;
+    function updateSnippet() {
+      const key = ($("v-key").value || "fv_live_your_key").trim();
+      const bank = $("v-bank").value;
+      const ref = ($("v-ref").value || "FT26001AB123").trim();
+      $("k-snippet").textContent =
+        `POST /api/v1/verify
+` +
+        `X-API-Key: ${key}
+` +
+        `{ "bank": "${bank}", "reference": "${ref}" }`;
     }
 
-    function switchAuthTab(mode) {
-      const isLogin = mode === "login";
-      $("tab-login").classList.toggle("active", isLogin);
-      $("tab-signup").classList.toggle("active", !isLogin);
-      $("form-login").classList.toggle("hidden", !isLogin);
-      $("form-signup").classList.toggle("hidden", isLogin);
-      $("auth-feedback").textContent = "";
+    function setTab(mode) {
+      const isL = mode === "login";
+      $("tab-login").classList.toggle("active", isL);
+      $("tab-signup").classList.toggle("active", !isL);
+      $("login-form").classList.toggle("hidden", !isL);
+      $("signup-form").classList.toggle("hidden", isL);
+      $("auth-err").textContent = "";
     }
 
-    $("tab-login").addEventListener("click", () => switchAuthTab("login"));
-    $("tab-signup").addEventListener("click", () => switchAuthTab("signup"));
+    $("tab-login").onclick = () => setTab("login");
+    $("tab-signup").onclick = () => setTab("signup");
 
-    function renderAll() {
-      const email = getCurrentEmail();
+    function renderDashboard() {
+      const email = getSess();
       const db = loadDb();
       const user = email && db.users[email] ? db.users[email] : null;
 
-      $("auth-panel").classList.toggle("hidden", Boolean(user));
-      $("dashboard-panel").classList.toggle("hidden", !user);
-      $("session-bar").classList.toggle("hidden", !user);
-
+      $("auth-card").classList.toggle("hidden", Boolean(user));
+      $("dash-card").classList.toggle("hidden", !user);
+      $("user-hdr").classList.toggle("hidden", !user);
       if (!user) return;
 
-      $("session-user").textContent = `${user.name} (${email})`;
-      $("dash-welcome").textContent = `Welcome, ${user.name}`;
-
+      $("hdr-email").textContent = `${user.name} (${email})`;
       const keys = user.keys || [];
-      const history = user.history || [];
-      const dupes = history.filter((h) => h.duplicate).length;
-
-      $("kpi-keys").textContent = String(keys.length);
-      $("kpi-checks").textContent = String(history.length);
-      $("kpi-dupes").textContent = String(dupes);
-
-      if (keys.length > 0 && !$("input-api-key").value) {
-        $("input-api-key").value = keys[0].key;
-        refreshSnippet();
+      if (keys.length && !$("v-key").value) {
+        $("v-key").value = keys[0].key;
+        updateSnippet();
       }
 
-      const keysBody = $("tbody-keys");
-      keysBody.innerHTML = "";
-      keys.forEach((k, idx) => {
+      const kt = $("k-tbody");
+      kt.innerHTML = "";
+      keys.forEach((k, i) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${escapeHtml(k.label)}</strong></td>
-          <td><code>${escapeHtml(k.key)}</code></td>
-          <td>${new Date(k.createdAt).toLocaleDateString()}</td>
-          <td style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn-sm" type="button" data-use="${idx}">Use</button>
-            <button class="btn-sm" type="button" data-copy="${idx}">Copy</button>
-            <button class="btn-sm" type="button" data-del="${idx}">Revoke</button>
-          </td>
-        `;
-        keysBody.appendChild(tr);
+          <td><strong>${esc(k.label)}</strong></td>
+          <td><code>${esc(k.key)}</code></td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn-sm" type="button" data-use="${i}">Use</button>
+            <button class="btn-sm" type="button" data-del="${i}">Delete</button>
+          </td>`;
+        kt.appendChild(tr);
       });
 
-      keysBody.querySelectorAll("button[data-use]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          $("input-api-key").value = keys[Number(btn.dataset.use)].key;
-          refreshSnippet();
-        });
+      kt.querySelectorAll("button[data-use]").forEach(b => {
+        b.onclick = () => { $("v-key").value = keys[Number(b.dataset.use)].key; updateSnippet(); };
       });
-
-      keysBody.querySelectorAll("button[data-copy]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const val = keys[Number(btn.dataset.copy)].key;
-          try { await navigator.clipboard.writeText(val); } catch {}
-          $("key-created-box").classList.remove("hidden");
-          $("key-created-box").innerHTML = `Copied key: <code>${escapeHtml(val)}</code>`;
-        });
-      });
-
-      keysBody.querySelectorAll("button[data-del]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          keys.splice(Number(btn.dataset.del), 1);
+      kt.querySelectorAll("button[data-del]").forEach(b => {
+        b.onclick = () => {
+          keys.splice(Number(b.dataset.del), 1);
           user.keys = keys;
           db.users[email] = user;
           saveDb(db);
-          renderAll();
-        });
+          renderDashboard();
+        };
       });
 
-      const histBody = $("tbody-history");
-      histBody.innerHTML = "";
-      history.forEach((item) => {
+      const lt = $("log-tbody");
+      lt.innerHTML = "";
+      (user.logs || []).forEach(item => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${new Date(item.timestamp).toLocaleString()}</td>
-          <td>${escapeHtml(item.providerName)}</td>
-          <td><code>${escapeHtml(item.reference || item.receiptUrl || "-")}</code></td>
-          <td>${escapeHtml(item.account || "-")}</td>
+          <td>${new Date(item.ts).toLocaleString()}</td>
+          <td>${esc(item.providerName)}</td>
+          <td><code>${esc(item.reference)}</code></td>
           <td>${item.duplicate ? "Yes" : "No"}</td>
-          <td><span class="status-pill ${item.valid ? "status-ok" : "status-warn"}">${escapeHtml(item.status)}</span></td>
-        `;
-        histBody.appendChild(tr);
+          <td><span class="badge ${item.valid ? "b-ok" : "b-err"}">${esc(item.status)}</span></td>
+          <td>${esc(item.reason)}</td>`;
+        lt.appendChild(tr);
       });
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    $("form-signup").addEventListener("submit", async (e) => {
+    $("signup-form").onsubmit = async e => {
       e.preventDefault();
-      const name = $("signup-name").value.trim();
-      const email = $("signup-email").value.trim().toLowerCase();
-      const phone = $("signup-phone").value.trim();
-      const pass = $("signup-pass").value;
-
+      const name = $("s-name").value.trim();
+      const email = $("s-email").value.trim().toLowerCase();
+      const pass = $("s-pass").value;
       const db = loadDb();
-      if (db.users[email]) {
-        $("auth-feedback").textContent = "An account with this email already exists. Please switch to Login.";
-        return;
-      }
-
-      db.users[email] = {
-        name,
-        email,
-        phone,
-        passwordHash: await sha256Hex(pass),
-        keys: [],
-        history: [],
-        createdAt: new Date().toISOString()
-      };
+      if (db.users[email]) { $("auth-err").textContent = "Email already exists. Please login."; return; }
+      db.users[email] = { name, passHash: await sha256(pass), keys: [], logs: [] };
       saveDb(db);
-      setCurrentEmail(email);
-      renderAll();
-    });
+      setSess(email);
+      renderDashboard();
+    };
 
-    $("form-login").addEventListener("submit", async (e) => {
+    $("login-form").onsubmit = async e => {
       e.preventDefault();
-      const email = $("login-email").value.trim().toLowerCase();
-      const pass = $("login-pass").value;
-
+      const email = $("l-email").value.trim().toLowerCase();
+      const pass = $("l-pass").value;
       const db = loadDb();
-      const user = db.users[email];
-      if (!user || user.passwordHash !== (await sha256Hex(pass))) {
-        $("auth-feedback").textContent = "Invalid email or password.";
-        return;
-      }
+      const u = db.users[email];
+      if (!u || u.passHash !== await sha256(pass)) { $("auth-err").textContent = "Invalid email or password."; return; }
+      setSess(email);
+      renderDashboard();
+    };
 
-      setCurrentEmail(email);
-      renderAll();
-    });
+    $("btn-logout").onclick = () => { setSess(""); renderDashboard(); };
 
-    $("btn-logout").addEventListener("click", () => {
-      setCurrentEmail("");
-      $("key-created-box").classList.add("hidden");
-      renderAll();
-    });
-
-    $("form-gen-key").addEventListener("submit", (e) => {
+    $("key-form").onsubmit = e => {
       e.preventDefault();
-      const email = getCurrentEmail();
+      const email = getSess();
       const db = loadDb();
-      const user = db.users[email];
-      if (!user) return;
-
-      const label = $("input-key-label").value.trim() || "API Key";
-      const key = generateApiKey();
-      user.keys = user.keys || [];
-      user.keys.unshift({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-        label,
-        key,
-        createdAt: new Date().toISOString()
-      });
-
-      db.users[email] = user;
+      const u = db.users[email];
+      if (!u) return;
+      const label = $("k-label").value.trim() || "API Key";
+      const key = makeApiKey();
+      u.keys = u.keys || [];
+      u.keys.unshift({ label, key, createdAt: new Date().toISOString() });
+      db.users[email] = u;
       saveDb(db);
+      $("k-label").value = "";
+      $("v-key").value = key;
+      $("k-banner").classList.remove("hidden");
+      $("k-banner").innerHTML = `<strong>Generated API Key:</strong><br/><code>${esc(key)}</code>`;
+      updateSnippet();
+      renderDashboard();
+    };
 
-      $("input-key-label").value = "";
-      $("input-api-key").value = key;
-      $("key-created-box").classList.remove("hidden");
-      $("key-created-box").innerHTML =
-        `<strong>New API Key Generated (${escapeHtml(label)}):</strong><br/><code>${escapeHtml(key)}</code>`;
-
-      refreshSnippet();
-      renderAll();
-    });
-
-    $("form-verify").addEventListener("submit", (e) => {
+    $("verify-form").onsubmit = e => {
       e.preventDefault();
-      const email = getCurrentEmail();
+      const email = getSess();
       const db = loadDb();
-      const user = db.users[email];
-      if (!user) return;
+      const u = db.users[email];
+      if (!u) return;
 
-      const sel = $("select-bank");
-      const providerId = sel.value;
-      const providerObj = PROVIDERS.find((p) => p.id === providerId) || { name: providerId, kind: "Bank" };
-      const reference = $("input-ref").value.trim();
-      const receiptUrl = $("input-url").value.trim();
-      const account = $("input-account").value.trim();
-      const usedKey = $("input-api-key").value.trim();
+      const provider = PROVIDERS.find(x => x.id === $("v-bank").value) || PROVIDERS[0];
+      const ref = $("v-ref").value.trim();
+      const acc = $("v-acc").value.trim();
+      const phone = $("v-phone").value.trim();
 
-      if (!reference && !receiptUrl) {
-        $("verify-feedback").textContent = "Enter a Transaction Reference or a Receipt Link/URL.";
-        return;
-      }
-      $("verify-feedback").textContent = "";
-
-      const targetVal = (reference || receiptUrl).toLowerCase();
-      user.history = user.history || [];
-      const duplicate = user.history.some(
-        (h) =>
-          h.providerId === providerId &&
-          String(h.reference || h.receiptUrl || "").toLowerCase() === targetVal
+      u.logs = u.logs || [];
+      const duplicate = u.logs.some(
+        l => l.providerId === provider.id && l.reference.toLowerCase() === ref.toLowerCase()
       );
 
-      const looksValid = (reference && reference.length >= 5) || /^https?:\/\/.+/i.test(receiptUrl);
+      const check = evaluateReceipt(provider, ref, acc, phone);
       const status = duplicate
         ? "DUPLICATE_RECEIPT"
-        : looksValid
-          ? "VERIFIED_RECORDED"
-          : "FORMAT_CHECK_NEEDED";
+        : check.valid
+          ? "VALID_RECEIPT"
+          : "INVALID_RECEIPT";
 
       const entry = {
-        timestamp: new Date().toISOString(),
-        providerId,
-        providerName: providerObj.name,
-        providerKind: providerObj.kind,
-        reference: reference || null,
-        receiptUrl: receiptUrl || null,
-        account: account || null,
-        usedKey: usedKey || null,
+        ts: new Date().toISOString(),
+        providerId: provider.id,
+        providerName: provider.name,
+        reference: ref,
         duplicate,
-        valid: looksValid && !duplicate,
-        status
+        valid: check.valid && !duplicate,
+        status,
+        reason: duplicate ? "Duplicate receipt already checked earlier." : check.reason
       };
 
-      user.history.unshift(entry);
-      user.history = user.history.slice(0, 100);
-      db.users[email] = user;
+      u.logs.unshift(entry);
+      u.logs = u.logs.slice(0, 100);
+      db.users[email] = u;
       saveDb(db);
 
-      $("verify-output").textContent = JSON.stringify({
+      $("verdict-panel").classList.remove("hidden");
+      $("verdict-title").textContent =
+        status === "VALID_RECEIPT"
+          ? "Receipt Format & Reference Valid"
+          : status === "DUPLICATE_RECEIPT"
+            ? "Duplicate Receipt Detected"
+            : "Wrong / Invalid Receipt Number";
+      $("verdict-badge").textContent = status;
+      $("verdict-badge").className = `badge ${entry.valid ? "b-ok" : status === "DUPLICATE_RECEIPT" ? "b-warn" : "b-err"}`;
+      $("verdict-reason").textContent = entry.reason;
+
+      $("v-json").textContent = JSON.stringify({
         ok: true,
+        verified: entry.valid,
         status: entry.status,
-        provider: {
-          id: entry.providerId,
-          name: entry.providerName,
-          category: entry.providerKind
-        },
-        reference: entry.reference,
-        receipt_url: entry.receiptUrl,
-        account: entry.account,
-        duplicate: entry.duplicate,
-        checked_at: entry.timestamp
+        code: check.code,
+        provider: provider.name,
+        reference: ref,
+        duplicate,
+        reason: entry.reason
       }, null, 2);
 
-      refreshSnippet();
-      renderAll();
-    });
+      updateSnippet();
+      renderDashboard();
+    };
 
-    $("btn-clear-history").addEventListener("click", () => {
-      const email = getCurrentEmail();
+    $("btn-clear-logs").onclick = () => {
+      const email = getSess();
       const db = loadDb();
-      const user = db.users[email];
-      if (!user) return;
-      user.history = [];
-      db.users[email] = user;
+      const u = db.users[email];
+      if (!u) return;
+      u.logs = [];
+      db.users[email] = u;
       saveDb(db);
-      renderAll();
-    });
+      renderDashboard();
+    };
 
-    $("btn-bw").addEventListener("click", () => {
-      document.body.classList.toggle("bw");
-    });
+    $("btn-bw").onclick = () => document.body.classList.toggle("bw");
+    $("v-bank").onchange = onBankChange;
+    ["v-ref", "v-key"].forEach(id => $(id).addEventListener("input", updateSnippet));
 
-    ["select-bank", "input-ref", "input-url", "input-api-key"].forEach((id) => {
-      $(id).addEventListener("input", refreshSnippet);
-      $(id).addEventListener("change", refreshSnippet);
-    });
-
-    populateProviders();
-    renderAll();
+    populateSelect();
+    renderDashboard();
   </script>
 </body>
 </html>
