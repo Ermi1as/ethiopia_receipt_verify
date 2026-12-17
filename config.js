@@ -1,1 +1,5 @@
-window.API_URL = window.API_URL || "https://white-limit-c0e3.ermiasfirew1.workers.dev";
+// Optional: Set your Cloudflare Worker or Node proxy URL here if you deploy one.
+// Leave empty ("") to run purely on GitHub Pages without a backend.
+window.APP_CONFIG = {
+  PROXY_URL: ""
+};

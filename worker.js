@@ -1,28 +1,68 @@
-// Cloudflare Worker: lets your GitHub Pages site reach the verification service.
-const ALLOWED_ORIGIN = "https://ermi1as.github.io";
+// Optional Cloudflare Worker proxy if you want server-side fetching for your GitHub Pages site.
+// Deploy this to Cloudflare Workers and paste the URL into config.js or the website Settings menu.
 
 export default {
   async fetch(request) {
-    const cors = {
-      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Content-Type": "application/json"
+      "Access-Control-Allow-Headers": "Content-Type"
     };
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (request.method === "GET") return new Response("Receipt worker is running");
-    const reply = (status, error) => new Response(JSON.stringify({ success: false, error }), { status, headers: cors });
-    if (request.headers.get("Origin") !== ALLOWED_ORIGIN) return reply(403, "Not allowed.");
-    if (request.method !== "POST") return reply(405, "Use POST.");
-    try {
-      const r = await fetch("https://cheki.et/api/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: await request.text()
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders });
+    }
+
+    if (request.method !== "POST") {
+      return new Response(JSON.stringify({ verified: false, reason: "Use POST" }), {
+        status: 405,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
-      return new Response(await r.text(), { status: r.status, headers: cors });
-    } catch {
-      return reply(503, "Verification service unreachable. Try again.");
+    }
+
+    try {
+      const { provider, ref } = await request.json();
+      let receiptUrl = "";
+
+      if (provider === "telebirr") {
+        receiptUrl = `https://transactioninfo.ethiotelecom.et/receipt/${encodeURIComponent(ref)}`;
+      } else if (provider === "cbe") {
+        receiptUrl = `https://mbreciept.cbe.com.et/${encodeURIComponent(ref)}`;
+      } else {
+        return new Response(
+          JSON.stringify({ verified: false, reason: "Direct lookup not configured for this provider." }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      const upstream = await fetch(receiptUrl, { method: "GET" });
+      if (!upstream.ok) {
+        return new Response(
+          JSON.stringify({
+            verified: false,
+            receiptUrl,
+            reason: `Upstream returned HTTP ${upstream.status}`
+          }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      const html = await upstream.text();
+      const confirmed = /completed|successful|paid/i.test(html);
+
+      return new Response(
+        JSON.stringify({
+          verified: confirmed,
+          receiptUrl,
+          reason: confirmed ? "Receipt confirmed" : "Could not confirm completion text on page"
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    } catch (err) {
+      return new Response(
+        JSON.stringify({ verified: false, reason: "Could not reach verification endpoint" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
   }
 };

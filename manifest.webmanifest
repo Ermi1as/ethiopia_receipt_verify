@@ -1,3 +1,8 @@
-{ "name": "Receipt Verifier", "short_name": "Verifier", "start_url": "./", "display": "standalone",
-  "background_color": "#e9efec", "theme_color": "#0b5d57",
-  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+{
+  "name": "Receipt Verifier",
+  "short_name": "ReceiptVerifier",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5"
+}
